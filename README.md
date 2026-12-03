@@ -1,29 +1,80 @@
-# Pokémon FRLG+ Interactive Map
+# PokéAtlas: FRLG+ & Emerald Essence
 
-A MapGenie-style interactive web map generated directly from the [Deokishisu/FRLG-Plus](https://github.com/Deokishisu/FRLG-Plus) decompilation repository.
+One site for playing two ROM hacks: an interactive map, a walkthrough, a Pokédex, a team builder and a type chart, with a switch between **Pokémon FireRed/LeafGreen+** (Kanto + Sevii) and **Pokémon Emerald Essence v1.3** (Hoenn).
+
+Live: https://deadpixel3.github.io/frlg-plus-map/
 
 ## Features
-- **25 pixel-accurate map layers** rendered directly from FRLG-Plus tilesets & layouts:
-  - **Kanto Overworld** (all 37 connected cities, towns, and routes including Saffron City)
-  - **Sevii & Bonus Islands (FRLG+)** (Islands 1–7, Mt. Ember Exterior, Berry Forest, Pattern Bush, Four Island Base, Birth Island, Navel Rock Exterior, Faraway Island, Southern Island, Battle Frontier, Route 20 Underwater, Bond Bridge Underwater)
-  - **23 Multi-Floor Dungeon Layers** (Viridian Forest, Mt. Moon, S.S. Anne, Diglett's Cave, Rock Tunnel, Pokémon Tower, Rocket Hideout, Silph Co., Safari Zone + FRLG+ NorthWest/NorthEast zones, Power Plant, Seafoam Islands, Pokémon Mansion, Victory Road, Cerulean Cave, Mt. Ember, Icefall Cave, Rocket Warehouse, Lost Cave, Dotted Hole, Tanoby Ruins, Altering Cave & Dunsparce Tunnel, Navel Rock, Artisan Cave)
-- **1,063 interactive markers**: Visible items, TMs/HMs (with move names), hidden items, trainers & Gym Leaders (with full teams, levels, held items, and moves), FRLG+ Master Trainers, Move Tutors, Poké Centers, Poké Marts, static Pokémon, and clickable dungeon entrance warps.
-- **136 Wild Pokémon Encounter Tables** with live **FireRed / LeafGreen** toggle (Grass/Cave, Surfing, Rock Smash, Old/Good/Super Rod).
-- **Global Search** across all markers, areas, and wild Pokémon species.
-- **Progress Checklist** saved to `localStorage` with "Hide found", JSON export/import, and reset.
 
-## Running Locally
-Either double-click `index.html` directly in your browser, or serve it locally:
+**Map**
+- Pixel-accurate maps rendered from the games' own tilesets, with every overworld NPC, trainer and item sprite drawn in.
+- Kanto, Sevii and all FRLG+ dungeons. All of Hoenn with every building, cave and island, plus an underwater layer.
+- Every interior and dungeon sits right next to the door you enter it from, with a dashed connector line back to the entrance (`scripts/layout_insets.py` for FRLG+, the placement step in `build_emerald_data.py` for Emerald).
+- Large maps are served as WebP tile pyramids, so they stay fast on phones and iPads. Pinch-zoom and touch work, and you can long-press a marker to mark it found.
+- Markers cover items, TMs/HMs, hidden items, trainers, Gym Leaders and bosses, gift and static Pokémon, shops (with full inventories), tutors and entrances.
+- Clicking an entrance takes you to the floor or interior behind it.
+- Trainer cards show the full team (levels, moves, held items), starter-dependent rival teams, Challenge Mode teams and rematches.
+- Every Pokémon shows **what it is weak to**: wild encounters, trainer teams, gifts and statics.
+- Wild encounter tables per area, with the FR/LG version toggle.
+- Progress checklist saved in your browser, with export, import and reset.
+
+**Walkthrough**
+- Chapter by chapter through the main story and the postgame.
+- Each chapter has a suggested level, its boss teams, counters you can actually catch by that point, new wild Pokémon, items, gifts, shops and trainers.
+- Areas link straight to the map.
+
+**Pokédex**
+- Stats, abilities, type defenses, where to find each Pokémon in this hack, evolution chain, and level-up, TM/HM, tutor and egg moves.
+
+**Team builder**
+- Six slots per game, with defensive and offensive coverage.
+- Teammate suggestions limited to what is available by a given chapter.
+- Boss matchups with counters.
+
+**Type chart**
+- Gen 3 chart read from each game, plus a dual-type calculator.
+
+Everything is static and works offline. Open `index.html` directly, or serve the folder.
+
+## Running locally
 ```bash
 python3 -m http.server 8080
 ```
-Then open `http://localhost:8080`.
+Then open http://localhost:8080.
 
-## Deploying to GitHub Pages
-Push this folder to a GitHub repository (`.repo/` is already gitignored) and enable **Settings → Pages → Deploy from branch (`main` / root)**.
+## Regenerating data
 
-## Regenerating Data after ROM Hack Updates
+Setup (one time):
 ```bash
-git -C .repo/FRLG-Plus pull
-python3 scripts/build_map_data.py
+python3 -m venv .venv && .venv/bin/pip install numpy pillow
+```
+
+FRLG+ comes from the [FRLG-Plus decomp](https://github.com/Deokishisu/FRLG-Plus), cloned into `.repo/FRLG-Plus`:
+```bash
+python3 scripts/build_map_data.py      # maps, markers, encounters -> assets/data/map_data.json
+python3 -I scripts/build_frlg_dex.py   # Pokédex -> assets/data/frlg/dex.js
+```
+
+Emerald Essence is read straight from your patched ROM. It also uses the pokeemerald decomp in `.repo/pokeemerald` for constant names:
+```bash
+.venv/bin/python scripts/emerald/build_emerald_data.py "/path/to/Emerald Essence.gba"
+```
+
+Then wrap the data and cut the map tiles:
+```bash
+.venv/bin/python scripts/finalize_data.py
+```
+
+The walkthroughs are hand-written in `assets/data/<game>/guide.js`.
+
+After changing JS or CSS, bump the `?v=` number in `index.html` so browsers fetch the new files.
+
+## Layout
+```
+index.html, styles.css, js/        site (Leaflet map, views, routing)
+assets/data/<game>/{map,dex,guide}.js
+assets/tiles/<game>/<layer>/<z>/   map tile pyramids
+assets/maps/                       full map images (small layers and fallback)
+assets/sprites/                    Pokémon, item, trainer and overworld sprites
+scripts/                           data builders
 ```

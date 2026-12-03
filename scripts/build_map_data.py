@@ -1729,8 +1729,7 @@ def main():
     data_path = OUT_DATA / "map_data.json"
     json_str = json.dumps(out_payload, separators=(",", ":"))
     data_path.write_text(json_str)
-    # Also write JS bundle so opening index.html directly via file:// works without CORS issues
-    (OUT_DATA / "map_data.js").write_text("window.FRLG_MAP_DATA = " + json_str + ";\n")
+    # The site loads assets/data/frlg/map.js, produced from this JSON by scripts/finalize_data.py
 
     size_mb = data_path.stat().st_size / (1024 * 1024)
     print(f"\nDone in {time.time() - t0:.2f}s! Wrote {len(all_markers)} markers across {len(layers_meta)} layers ({size_mb:.2f} MB JSON).")

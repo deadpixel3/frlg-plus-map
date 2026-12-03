@@ -2,158 +2,164 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pokémon FRLG+ Interactive Map</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PokéAtlas · FRLG+ & Emerald Essence Interactive Maps</title>
+  <meta name="description" content="Interactive maps, walkthroughs, Pokédex, team builder and type chart for Pokémon FireRed/LeafGreen+ and Emerald Essence." />
+  <link rel="icon" href="assets/sprites/items/pokeball.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
-<body>
+<body data-game="frlg">
   <div id="app">
-    <!-- Left Sidebar -->
-    <aside id="sidebar">
-      <div class="sidebar-header">
-        <div class="brand">
-          <div class="brand-badge">FRLG+</div>
-          <div>
-            <h1>Interactive Map</h1>
-            <p class="subtitle">
-              <a href="https://github.com/Deokishisu/FRLG-Plus" target="_blank" rel="noopener">Deokishisu/FRLG-Plus</a>
-            </p>
-          </div>
-        </div>
-        <button id="btn-collapse-sidebar" class="icon-btn" title="Collapse sidebar">✕</button>
+    <!-- ===== Top bar ===== -->
+    <header id="topbar">
+      <button id="btn-menu" class="icon-btn only-mobile" title="Menu" aria-label="Toggle sidebar">☰</button>
+      <a class="brand" href="#/" title="PokéAtlas home">
+        <img src="assets/sprites/items/pokeball.png" alt="" class="brand-ball" />
+        <span class="brand-name">Poké<b>Atlas</b></span>
+      </a>
+
+      <div class="game-switch" role="tablist" aria-label="Game">
+        <button class="game-btn" data-game="frlg" role="tab">
+          <img src="assets/sprites/pokemon/icons/6.png" alt="" /><span><b>FRLG+</b><small>Kanto</small></span>
+        </button>
+        <button class="game-btn" data-game="emerald" role="tab">
+          <img src="assets/sprites/pokemon/icons/384.png" alt="" /><span><b>Emerald</b><small>Essence</small></span>
+        </button>
       </div>
 
-      <!-- Layer Switcher -->
-      <div class="panel-section">
-        <label class="section-label" for="layer-select">Map Layer</label>
-        <select id="layer-select" class="select-input"></select>
-      </div>
+      <nav class="view-tabs" aria-label="Sections">
+        <a data-view="map" href="#">🗺️<span>Map</span></a>
+        <a data-view="guide" href="#">📜<span>Walkthrough</span></a>
+        <a data-view="dex" href="#">📕<span>Pokédex</span></a>
+        <a data-view="team" href="#">🛡️<span>Team</span></a>
+        <a data-view="types" href="#">⚡<span>Types</span></a>
+      </nav>
 
-      <!-- Global Search -->
-      <div class="panel-section search-section">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input id="search-input" type="text" placeholder="Search items, Pokémon, trainers, routes..." autocomplete="off" />
-          <button id="btn-clear-search" class="clear-btn hidden" title="Clear search">✕</button>
-        </div>
+      <div class="global-search">
+        <span class="search-icon">🔍</span>
+        <input id="search-input" type="search" placeholder="Search items, Pokémon, trainers, places…  ( / )" autocomplete="off" />
         <div id="search-results" class="search-results hidden"></div>
       </div>
+    </header>
 
-      <!-- Version Toggle (Both / FR / LG) -->
-      <div class="panel-section version-section">
-        <span class="section-label">Version</span>
-        <div class="version-toggle" role="group" aria-label="Game Version">
-          <button id="btn-ver-both" class="ver-btn active both" data-ver="BOTH">Both</button>
-          <button id="btn-ver-fr" class="ver-btn fr" data-ver="FR">FR</button>
-          <button id="btn-ver-lg" class="ver-btn lg" data-ver="LG">LG</button>
+    <!-- ===== MAP VIEW ===== -->
+    <section id="view-map" class="view">
+      <aside id="sidebar">
+        <div class="panel-section">
+          <label class="section-label" for="layer-select">Map</label>
+          <select id="layer-select" class="select-input"></select>
+          <div id="quick-jumps" class="quick-jumps"></div>
         </div>
-      </div>
 
-      <!-- Progress Bar -->
-      <div class="panel-section progress-section">
-        <div class="progress-header">
-          <span class="section-label">Completion Progress</span>
-          <span id="progress-text" class="progress-count">0 / 0</span>
-        </div>
-        <div class="progress-bar-track">
-          <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
-        </div>
-        <div class="progress-controls">
-          <label class="checkbox-label">
-            <input type="checkbox" id="chk-hide-found" />
-            <span>Hide found</span>
-          </label>
-          <label class="checkbox-label">
-            <input type="checkbox" id="chk-show-labels" checked />
-            <span>Zone labels</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Category Filters -->
-      <div class="panel-section categories-section">
-        <div class="section-header-row">
-          <span class="section-label">Categories</span>
-          <div class="mini-actions">
-            <button id="btn-show-all" class="link-btn">Show All</button>
-            <span>·</span>
-            <button id="btn-hide-all" class="link-btn">Hide All</button>
+        <div class="panel-section version-section" id="version-section">
+          <span class="section-label">Version</span>
+          <div class="version-toggle" role="group" aria-label="Game Version">
+            <button class="ver-btn" data-ver="BOTH">Both</button>
+            <button class="ver-btn fr" data-ver="FR">FireRed</button>
+            <button class="ver-btn lg" data-ver="LG">LeafGreen</button>
           </div>
         </div>
-        <div id="category-list" class="category-list"></div>
-      </div>
 
-      <!-- Footer Actions -->
-      <div class="sidebar-footer">
-        <button id="btn-open-typechart" class="typechart-btn" title="Open Pokémon Type Chart">📊 Type Chart</button>
-        <button id="btn-export-progress" class="secondary-btn" title="Export progress JSON">Export</button>
-        <button id="btn-import-progress" class="secondary-btn" title="Import progress JSON">Import</button>
-        <button id="btn-reset-progress" class="danger-btn" title="Reset all found markers">Reset</button>
-        <input id="import-file-input" type="file" accept="application/json" class="hidden" />
+        <div class="panel-section progress-section">
+          <div class="progress-header">
+            <span class="section-label">Progress</span>
+            <span id="progress-text" class="progress-count">0 / 0</span>
+          </div>
+          <div class="progress-bar-track"><div id="progress-bar-fill" class="progress-bar-fill"></div></div>
+          <div class="progress-controls">
+            <label class="checkbox-label"><input type="checkbox" id="chk-hide-found" /><span>Hide found</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="chk-show-labels" checked /><span>Area labels</span></label>
+            <label class="checkbox-label"><input type="checkbox" id="chk-zones" checked /><span>Encounter areas</span></label>
+          </div>
+        </div>
+
+        <div class="panel-section categories-section">
+          <div class="section-header-row">
+            <span class="section-label">Categories</span>
+            <div class="mini-actions">
+              <button id="btn-show-all" class="link-btn">All</button><span>·</span><button id="btn-hide-all" class="link-btn">None</button>
+            </div>
+          </div>
+          <div id="category-list" class="category-list"></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button id="btn-export-progress" class="secondary-btn" title="Export progress JSON">⬇ Export</button>
+          <button id="btn-import-progress" class="secondary-btn" title="Import progress JSON">⬆ Import</button>
+          <button id="btn-reset-progress" class="danger-btn" title="Reset found markers for this game">Reset</button>
+          <input id="import-file-input" type="file" accept="application/json" class="hidden" />
+        </div>
+      </aside>
+
+      <main id="map-wrap">
+        <div id="leaflet-map"></div>
+        <div id="hud-zone-pill" class="hud-pill hidden"><span id="hud-zone-name"></span><span class="hud-hint">click for wild Pokémon</span></div>
+        <button id="btn-back-camera" class="floating-back-btn hidden" title="Back to previous location">← Back</button>
+        <div id="hud-coords" class="hud-coords"></div>
+      </main>
+    </section>
+
+    <!-- ===== GUIDE VIEW ===== -->
+    <section id="view-guide" class="view page-view">
+      <aside class="page-side" id="guide-side"></aside>
+      <main class="page-main" id="guide-main"></main>
+    </section>
+
+    <!-- ===== DEX VIEW ===== -->
+    <section id="view-dex" class="view page-view">
+      <aside class="page-side dex-side">
+        <div class="dex-filters">
+          <input id="dex-search" class="text-input" type="search" placeholder="Filter Pokémon…" />
+          <div class="dex-filter-row">
+            <select id="dex-type" class="select-input sm"><option value="">All types</option></select>
+            <select id="dex-avail" class="select-input sm">
+              <option value="">All Pokémon</option>
+              <option value="wild">Catchable in this game</option>
+              <option value="none">Not catchable here</option>
+            </select>
+            <select id="dex-sort" class="select-input sm">
+              <option value="nat">No.</option><option value="name">Name</option><option value="bst">BST</option>
+              <option value="atk">Atk</option><option value="spa">Sp.Atk</option><option value="spe">Speed</option>
+            </select>
+          </div>
+        </div>
+        <div id="dex-list" class="dex-list"></div>
+      </aside>
+      <main class="page-main" id="dex-main"></main>
+    </section>
+
+    <!-- ===== TEAM VIEW ===== -->
+    <section id="view-team" class="view page-view single">
+      <main class="page-main" id="team-main"></main>
+    </section>
+
+    <!-- ===== TYPES VIEW ===== -->
+    <section id="view-types" class="view page-view single">
+      <main class="page-main" id="types-main"></main>
+    </section>
+
+    <!-- Right detail drawer (shared) -->
+    <aside id="detail-drawer" class="detail-drawer hidden" aria-live="polite">
+      <div class="drawer-header">
+        <div id="drawer-badge" class="drawer-badge"></div>
+        <button id="btn-close-drawer" class="icon-btn" title="Close (Esc)">✕</button>
       </div>
+      <div id="drawer-body" class="drawer-body"></div>
     </aside>
 
-    <!-- Main Map Viewport -->
-    <main id="map-container">
-      <button id="btn-open-sidebar" class="floating-btn hidden" title="Open sidebar">☰ Menu</button>
-      <button id="btn-back-camera" class="floating-back-btn hidden" title="Return to previous map location">← Back</button>
-
-      <!-- Top-Center Current Zone Pill -->
-      <div id="hud-zone-pill" class="hud-pill hidden">
-        <span id="hud-zone-name">Kanto</span>
-        <span id="hud-zone-hint" class="hud-hint">Click area for Wild Encounters</span>
-      </div>
-
-      <!-- Map Canvas Stage -->
-      <div id="viewport">
-        <div id="map-stage">
-          <img id="map-image" alt="FRLG-Plus Map" draggable="false" />
-          <div id="zones-layer"></div>
-          <div id="markers-layer"></div>
-        </div>
-      </div>
-
-      <!-- Bottom-Right Zoom Controls -->
-      <div class="zoom-controls">
-        <button id="btn-zoom-in" class="zoom-btn" title="Zoom in (+)">+</button>
-        <button id="btn-zoom-out" class="zoom-btn" title="Zoom out (-)">−</button>
-        <button id="btn-zoom-fit" class="zoom-btn" title="Fit to screen">⊞</button>
-      </div>
-
-      <!-- Bottom-Left Coordinates -->
-      <div id="hud-coords" class="hud-coords">X: 0, Y: 0</div>
-
-      <!-- Floating Hover Tooltip -->
-      <div id="hover-tooltip" class="hover-tooltip hidden"></div>
-
-      <!-- Right Detail Drawer (Marker Info or Zone Wild Encounters) -->
-      <aside id="detail-drawer" class="detail-drawer hidden">
-        <div class="drawer-header">
-          <div id="drawer-badge" class="drawer-badge"></div>
-          <button id="btn-close-drawer" class="icon-btn" title="Close">✕</button>
-        </div>
-        <div id="drawer-body" class="drawer-body"></div>
-      </aside>
-    </main>
+    <div id="hover-tooltip" class="hover-tooltip hidden"></div>
+    <div id="toast" class="toast hidden"></div>
+    <div id="loading" class="loading"><img src="assets/sprites/items/pokeball.png" alt="" /><span>Loading…</span></div>
   </div>
 
-  <!-- Type Chart Modal -->
-  <div id="typechart-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Pokémon Type Chart">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">📊 Pokémon Type Chart</div>
-        <div class="modal-actions">
-          <a href="https://img.pokemondb.net/images/typechart.png" target="_blank" rel="noopener" class="modal-link">Open image ↗</a>
-          <button id="btn-close-typechart" class="icon-btn" title="Close">✕</button>
-        </div>
-      </div>
-      <div class="modal-body">
-        <img src="https://img.pokemondb.net/images/typechart.png" alt="Pokémon Type Chart" class="typechart-img" />
-      </div>
-    </div>
-  </div>
-
-  <script src="assets/data/map_data.js"></script>
-  <script src="app.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/util.js?v=10"></script>
+  <script src="js/mapview.js?v=10"></script>
+  <script src="js/dexview.js?v=10"></script>
+  <script src="js/teamview.js?v=10"></script>
+  <script src="js/typesview.js?v=10"></script>
+  <script src="js/guideview.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>
