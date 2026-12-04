@@ -160,8 +160,9 @@
             ${catchList.length ? `<div class="card"><h3>🌿 Wild Pokémon here <small class="muted">${catchList.length}</small></h3><div class="catch-list">${catchList
               .map((c) => {
                 const isNew = first[PX.norm(c.species)] === idx;
-                return `<a href="#" class="catch-row dex-link" data-species="${esc(c.species)}" title="${esc([...c.where].join("\n"))}">${PX.pokeIcon(c.species)}<span class="cr-name"><span>${esc(c.species)}${isNew ? ' <small class="new">NEW</small>' : ""}</span>${PX.weakOf(c.species, { tag: "span", noImmune: true })}</span>
-                  ${multiVer && c.vers.size === 1 ? `<span class="ver-pill ${[...c.vers][0].toLowerCase()} on">${[...c.vers][0]}</span>` : ""}<span class="cr-lv">${c.min === c.max ? c.min : c.min + "–" + c.max}</span></a>`;
+                return `<a href="#" class="catch-row dex-link" data-species="${esc(c.species)}" title="${esc([...c.where].join("\n"))}">${PX.pokeIcon(c.species)}<span class="cr-main">
+                  <span class="cr-top"><span class="cr-sp">${esc(c.species)}${isNew ? ' <small class="new">NEW</small>' : ""}</span><span class="cr-meta">${multiVer && c.vers.size === 1 ? `<span class="ver-pill ${[...c.vers][0].toLowerCase()} on">${[...c.vers][0]}</span>` : ""}<span class="cr-lv">Lv. ${c.min === c.max ? c.min : c.min + "–" + c.max}</span></span></span>
+                  ${PX.weakOf(c.species, { tag: "span", noImmune: true })}</span></a>`;
               })
               .join("")}</div></div>` : ""}
             ${gifts.length ? `<div class="card"><h3>⭐ Gifts & static encounters</h3>${gifts.map((m) => `<a href="#" class="list-row map-link" data-marker="${esc(m.id)}">${PX.pokeIcon(m.species || PX.speciesFromTitle(m.title))}<span class="lr-title">${esc(m.title)}${PX.weakOf(m.species || PX.speciesFromTitle(m.title), { tag: "span", noImmune: true })}</span><span class="lr-sub">${esc(m.map)}</span></a>`).join("")}</div>` : ""}

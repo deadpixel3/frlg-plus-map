@@ -399,7 +399,13 @@ img { image-rendering: pixelated; }
 .rec-img { width: 64px; height: 64px; flex: 0 0 64px; }
 .rec a { text-decoration: none; }
 .catch-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
-.catch-row { display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 13px; padding: 3px 4px; border-radius: 6px; }
+.catch-row { display: flex; align-items: flex-start; gap: 8px; text-decoration: none; font-size: 13px; padding: 6px; border-radius: 8px; min-width: 0; }
+.catch-row > .poke-icon, .catch-row > img { flex: none; margin-top: 2px; }
+.cr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cr-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.cr-sp { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-meta { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.cr-main .weak-row { margin-top: 3px; padding-top: 0; border-top: 0; }
 .catch-row:hover { background: var(--panel2); }
 .cr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-lv { color: var(--muted); font-size: 11px; }
