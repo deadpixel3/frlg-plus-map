@@ -559,7 +559,7 @@
 
     if (m.shop && m.shop.length) {
       html += `<div class="drawer-section"><div class="section-label">Shop inventory</div><div class="shop-list">${m.shop
-        .map((s) => `<div class="shop-row">${PX.img(s.icon || PX.itemIconUrl(s.name), "item-icon")}<span>${esc(s.name)}</span><span class="price">₽${s.price}</span></div>`)
+        .map((s) => `<div class="shop-row">${PX.img(s.icon || PX.itemIconUrl(s.name), "item-icon")}<span>${PX.shopName(s.name)}</span><span class="price">₽${s.price}</span></div>`)
         .join("")}</div></div>`;
     }
 

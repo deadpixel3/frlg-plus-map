@@ -143,6 +143,11 @@
     const p = PX.species(name);
     return p ? `assets/sprites/pokemon/front/${p.nat}.png` : "";
   };
+  // "Poké Ball · after you get the Pokédex" -> name + small stage tag
+  PX.shopName = (name) => {
+    const m = /^(.+?) · (.+)$/.exec(String(name || ""));
+    return m ? `${PX.esc(m[1])} <small class="shop-tag">${PX.esc(m[2])}</small>` : PX.esc(name);
+  };
   PX.itemIconUrl = (name) => {
     let n = String(name || "")
       .replace(/^Inside [^:]*:\s*/i, "") // strip the "Inside <building>:" prefix of interior markers
@@ -257,11 +262,23 @@
   PX.teamTabsHtml = (m) => {
     const tabs = [{ label: m.label || "Team", party: m.party, double: m.double }].concat(m.variants || []).concat(m.rematches || []);
     if (tabs.length < 2) return PX.partyHtml(m.party);
-    return `<div class="team-tabs"><div class="tabs">${tabs
-      .map((t, i) => `<button class="tab ${i === 0 ? "active" : ""}" data-i="${i}">${PX.esc(t.label || "Team")}</button>`)
-      .join("")}</div>${tabs
-      .map((t, i) => `<div class="tab-pane ${i === 0 ? "" : "hidden"}" data-pane="${i}">${t.double ? '<div class="pill warn">Double Battle</div>' : ""}${PX.partyHtml(t.party)}</div>`)
-      .join("")}</div>`;
+    const pane = (t) => `${t.double ? '<div class="pill warn">Double Battle</div>' : ""}${PX.partyHtml(t.party)}`;
+    const tabSet = (list, cls = "") =>
+      `<div class="team-tabs ${cls}"><div class="tabs">${list
+        .map((t, i) => `<button class="tab ${i === 0 ? "active" : ""}" data-i="${i}">${PX.esc(t.label || "Team")}</button>`)
+        .join("")}</div>${list.map((t, i) => `<div class="tab-pane ${i === 0 ? "" : "hidden"}" data-pane="${i}">${t.html}</div>`).join("")}</div>`;
+    // "Group · Choice" labels (e.g. which character you play · which starter you chose) -> two rows of tabs
+    const split = tabs.map((t) => /^(.+?) · (.+)$/.exec(t.label || ""));
+    const groups = [...new Set(split.map((s) => s && s[1]))];
+    if (split.every(Boolean) && groups.length > 1)
+      return tabSet(
+        groups.map((g) => ({
+          label: g,
+          html: tabSet(tabs.filter((_, i) => split[i][1] === g).map((t) => ({ label: /^.+? · (.+)$/.exec(t.label)[1], html: pane(t) })), "sub"),
+        })),
+        "grouped"
+      );
+    return tabSet(tabs.map((t) => ({ label: t.label, html: pane(t) })));
   };
   document.addEventListener("click", (e) => {
     const b = e.target.closest(".team-tabs .tab");

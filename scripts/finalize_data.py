@@ -558,9 +558,165 @@ AVAIL_HINTS = {
     },
 }
 
+# Shops whose stock grows: (map, item only in the later list) -> stage wording (ROM mart scripts).
+MART_STAGES = {
+    "Oldale Town Mart": ("Poké Ball", "before you get the Pokédex", "after you get the Pokédex"),
+    "Petalburg City Mart": ("Great Ball", "before your 4th badge", "after your 4th badge"),
+    "Rustboro City Mart": ("Timer Ball", "before the Devon employee on Route 116 thanks you",
+                           "after the Devon employee on Route 116 thanks you"),
+    "Trainer Hill Entrance": ("Full Restore", "before the Hall of Fame", "after the Hall of Fame"),
+}
+# NPCs that hand out several items: one marker each (map -> title, details, items to fold in, items dropped).
+GIFT_MERGES = {
+    "Mauville City Bike Shop": ("Gift: Mach Bike and Acro Bike",
+        "Rydel gives you both the Mach Bike and the Acro Bike (Essence change; vanilla makes you pick one)."),
+    "Pacifidlog Town House 2": ("Gift: TM27 Return or TM21 Frustration",
+        "Once a week. A friendly lead Pokémon gets TM27 Return, an unfriendly one gets TM21 Frustration."),
+    "Slateport City Harbor": ("Gift: DeepSeaTooth or DeepSeaScale",
+        "Capt. Stern trades one of them (your choice) for the Scanner from the Abandoned Ship. "
+        "In Essence either one evolves Clamperl when used on it."),
+    "Slateport City Pokémon Fan Club": ("Gift: Red, Blue, Pink, Green and Yellow Scarf",
+        "One scarf for each contest condition (Cool, Beauty, Cute, Smart, Tough) when your lead Pokémon's "
+        "condition is high enough."),
+    "Mossdeep City Space Center 1F": (None, None),
+    "Battle Frontier Scotts House": ("Gift: Lansat Berry and Starf Berry",
+        "Scott gives a Lansat Berry once you have all 7 Silver Symbols and a Starf Berry for all 7 Gold Symbols."),
+    "Sootopolis City": ("Gift: Figy Berry or Iapapa Berry", "One of the two, picked at random."),
+    "Route 123 Berry Masters House": ("Gift: Spelon, Pamtre, Watmel, Durin or Belue Berry",
+        "The Berry Master's wife gives one of these rare Berries for each special phrase you tell her "
+        "(other phrases get a normal Berry)."),
+    "Route 109 Seashore House": ("Gift: Soda Pop ×6",
+        "Beat all three trainers in the Seashore House to get 6 Soda Pop. After that the owner sells Soda Pop "
+        "for ¥300 a bottle."),
+    "Route 110 Trick House End": ("Trick House prizes",
+        "The Trick Master gives one prize per puzzle, in order: Rare Candy, Timer Ball, Hard Stone, Smoke Ball, "
+        "TM12 Taunt, Magnet, PP Max. If your bag is full he keeps it for you at the entrance."),
+    "Mauville City Game Corner": ("Prizes: TM32, TM29, TM35, TM24, TM13",
+        "Swap Coins for TMs at the prize counter: TM32 Double Team 1,500 Coins; TM29 Psychic 3,500; "
+        "TM35 Flamethrower 4,000; TM24 Thunderbolt 4,000; TM13 Ice Beam 4,000."),
+    "Lilycove City Contest Lobby": ("Gift: Pokéblock Case",
+        "The receptionist gives you the Pokéblock Case the first time you visit. If you win a contest with a full "
+        "bag, your Luxury Ball prize waits here."),
+}
+DROP_GIFTS = {"Route 110 Trick House Entrance"}  # the same 7 prizes, only handed over here as a fallback
+
+
+def _team_sig(party):
+    return tuple((p.get("species"), p.get("level")) for p in party or [])
+
+
+def merge_emerald_duplicates(ms):
+    # Rival tabs: group by which character you play, then by starter
+    for m in ms:
+        for t in [m] + m.get("variants", []):
+            lab = t.get("label") or ""
+            mm = re.match(r"^(Brendan|May) · if you chose (\w+)$", lab)
+            if mm:
+                you = "May" if mm.group(1) == "Brendan" else "Brendan"
+                t["label"] = f"You play as {you} (rival {mm.group(1)}) · You chose {mm.group(2)}"
+    # Staged marts -> one marker, stage-tagged items
+    for mapname, (key, early, late) in MART_STAGES.items():
+        marts = [m for m in ms if m.get("map") == mapname and m.get("shop")]
+        if len(marts) != 2:
+            continue
+        a, b = marts
+        if not any(i["name"] == key for i in b["shop"]):
+            a, b = b, a
+        names_a = {i["name"] for i in a["shop"]}
+        names_b = {i["name"] for i in b["shop"]}
+        merged = [dict(i) for i in b["shop"]]
+        for i in merged:
+            if i["name"] not in names_a:
+                i["name"] += " · " + late
+        merged += [{**i, "name": i["name"] + " · " + early} for i in a["shop"] if i["name"] not in names_b]
+        b["shop"] = merged
+        b["details"] = f"Sells {len(names_a | names_b)} items; the stock changes {late.replace('after ', 'once ')}."
+        ms.remove(a)
+    # Multi-gift NPCs
+    for m in [m for m in ms if m.get("map") in DROP_GIFTS and (m.get("giftNpc") or m["id"].split(":")[1] == "gift")]:
+        ms.remove(m)
+    for mapname, (title, details) in GIFT_MERGES.items():
+        groups = {}
+        for m in ms:
+            if m.get("map") == mapname and ":gift:" in m["id"] and m["category"] in ("npc", "tm"):
+                groups.setdefault((m["x"], m["y"]), []).append(m)
+        for g in groups.values():
+            if len(g) < 2:
+                continue
+            keep = g[0]
+            for m in g[1:]:
+                ms.remove(m)
+            if title:
+                keep["title"] = title
+                keep["details"] = details
+                if title.startswith("Prizes"):
+                    keep.pop("giftNpc", None)
+    # Trainer markers that only repeat a tab of another marker on the same map (Gabby & Ty)
+    tabs = {}
+    for m in ms:
+        for t in m.get("variants", []) + m.get("rematches", []):
+            tabs.setdefault((m.get("map"), _team_sig(t.get("party"))), m["id"])
+    for m in [m for m in ms if m["category"] == "trainer" and m.get("party")]:
+        owner = tabs.get((m.get("map"), _team_sig(m["party"])))
+        if owner and owner != m["id"]:
+            ms.remove(m)
+    # A lone team of a trainer who already has a rematch list on the same map -> next rematch tab
+    for m in [m for m in ms if m["category"] == "trainer" and m.get("party") and not m.get("rematches")]:
+        owner = next((o for o in ms if o is not m and o.get("map") == m.get("map") and o["title"] == m["title"]
+                      and o.get("rematches")), None)
+        if owner:
+            owner["rematches"].append({"label": f"Rematch {len(owner['rematches']) + 1}", "party": m["party"],
+                                       "double": m.get("double", False)})
+            ms.remove(m)
+    # Same trainer, same spot, different teams over the story (Gabby & Ty) -> one marker with tabs by level
+    spots = {}
+    for m in ms:
+        if m["category"] == "trainer" and m.get("party") and not m.get("variants") and not m.get("rematches"):
+            spots.setdefault((m.get("map"), m["x"], m["y"], m["title"]), []).append(m)
+    for g in spots.values():
+        if len(g) < 2:
+            continue
+        g.sort(key=lambda m: max(p["level"] for p in m["party"]))
+        base = g[0]
+        base["label"] = f"Ace Lv. {max(p['level'] for p in base['party'])}"
+        base["variants"] = [{"label": f"Ace Lv. {max(p['level'] for p in m['party'])}", "party": m["party"],
+                             "double": m.get("double", False)} for m in g[1:]]
+        for m in g[1:]:
+            ms.remove(m)
+
+
+def merge_frlg_mode_markers(ms):
+    """Leader X + Leader X (Challenge Mode) at the same spot -> one marker with Normal / Challenge tabs."""
+    spots = {}
+    for m in ms:
+        if m["category"] in ("gym", "trainer") and m.get("party"):
+            spots.setdefault((m.get("map"), m["x"], m["y"]), []).append(m)
+    for group in spots.values():
+        if len(group) < 2:
+            continue
+        base = next((m for m in group if "(" not in m["title"]), None)
+        if not base:
+            continue
+        others = [m for m in group if m is not base and m["title"].startswith(base["title"] + " (")]
+        if not others:
+            continue
+        base["label"] = "Normal Mode"
+        for m in others:
+            lab = m["title"][len(base["title"]) + 2:-1]
+            base.setdefault("variants", []).append({"label": lab, "party": m["party"], "double": m.get("double", False),
+                                                    **({"note": m["details"]} if m.get("details") else {})})
+            ms.remove(m)
+    order = {"Challenge Mode": 0, "Rematch": 1, "Rematch, Challenge Mode": 2}
+    for m in ms:
+        if m.get("label") in ("Normal / Easy", "Normal Mode") and m.get("variants"):
+            m["label"] = "Normal Mode"
+            m["variants"].sort(key=lambda v: order.get(v["label"], 9))
+
 
 def apply_avail_hints(data, game):
     ms = data["markers"]
+    if game == "frlg":
+        merge_frlg_mode_markers(ms)
     if game == "frlg" and not any(m["id"] == "kanto:SilphCo_7F:linkbracelet" for m in ms):
         rival = next(m for m in ms if m["id"].startswith("kanto:SilphCo_7F:story:"))
         ms.append({"id": "kanto:SilphCo_7F:linkbracelet", "layer": rival["layer"], "category": "npc", "giftNpc": True,
@@ -577,6 +733,8 @@ def apply_avail_hints(data, game):
         for key, hint in AVAIL_HINTS[game].items():
             if m["id"] == key or (key.endswith(":") and m["id"].startswith(key) and m.get("category") == "pokemon"):
                 m.update(hint)
+                if str(hint.get("availableFrom", "")).startswith("p") and not m["title"].endswith(", postgame)"):
+                    m["title"] = re.sub(r"\)$", ", postgame)", m["title"])
 
 
 def fix_emerald_data():
@@ -602,6 +760,8 @@ def fix_emerald_data():
             m["details"] = ("Greg gives Jirachi once you have the Hoenn Pokédex diploma "
                             "(complete the Hoenn Dex and get the diploma in Lilycove City).")
         if m["id"].startswith("MAP_LITTLEROOT_TOWN_") and m["id"].endswith("_1F:gift:1") and m.get("itemId") == 189:
+            who = "Brendan" if "BRENDANS" in m["id"] else "May"
+            m["title"] = f"Gift: Amulet Coin (if you play as {who})"
             m["details"] = "Mom gives this after you win Norman's Balance Badge. Doubles prize money if the holder battles."
     # Desert Underpass is not drawn on the map (excluded layout); its entrance is the far end of the
     # Fossil Maniac's tunnel (tile 6,1), which the ROM walls off until FLAG_SYS_GAME_CLEAR (0x864).
@@ -617,6 +777,7 @@ def fix_emerald_data():
                    "title": "Desert Underpass: the other fossil", "icon": "assets/sprites/items/clawfossil.png",
                    "details": "The fossil you left behind in Mirage Tower (Root Fossil or Claw Fossil). After the Hall of Fame only."})
     apply_avail_hints(data, "emerald")
+    merge_emerald_duplicates(ms)
     data["meta"]["totalMarkers"] = len(ms)
     write_js(mp, "emerald", "map", data)
     dex = _fix_text(load_js(dp, "dex"))
