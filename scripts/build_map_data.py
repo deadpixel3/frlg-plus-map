@@ -505,6 +505,10 @@ def parse_trainers_file(path, parties):
         dbl_m = re.search(r'\.doubleBattle\s*=\s*(TRUE|FALSE)', body)
         tclass = title_from_const(tclass_m.group(1), "TRAINER_CLASS_") if tclass_m else "Trainer"
         tclass = tclass.replace("Pkmn", "Pokémon")
+        # match the names the game prints (trainer_class_names.h), not the constant spelling
+        tclass = {"Rival Early": "Rival", "Rival Late": "Rival", "Swimmer M": "Swimmer♂", "Swimmer F": "Swimmer♀",
+                  "Sis And Bro": "Sis and Bro", "Sr And Jr": "Sr. and Jr.", "Pokémon Prof": "Pokémon Prof."}.get(tclass, tclass)
+        tclass = re.sub(r"^Rs ", "", tclass)
         tname = tname_m.group(1).title() if tname_m else ""
         party_sym = party_m.group(1) if party_m else None
         trainers[tid] = {
@@ -1150,7 +1154,7 @@ def extract_markers_for_map(mdata, ox_mt, oy_mt, layer_id, game_data, dungeon_lo
                 "y": py,
                 "badge": "FRLG+",
                 "party": party,
-                "details": f"Post-game Master Trainer for {species}. Defeat in a 1v1 mirror match to earn the {species} Master title.",
+                "details": f"Post-game Master Trainer. Lead with your own {species}: only your first Pokémon battles, and theirs is created at your lead's level.",
             })
             continue
 
@@ -1194,7 +1198,7 @@ def extract_markers_for_map(mdata, ox_mt, oy_mt, layer_id, game_data, dungeon_lo
             continue
 
         # Move Tutors
-        if script in scripts["tutors"] or "Tutor" in script:
+        if script in scripts["tutors"] or re.search(r"Tutor$", script):  # not "TutorialOldMan"
             mv = scripts["tutors"].get(script)
             if not mv:
                 m_t = re.search(r'EventScript_(\w+)Tutor', script)
@@ -1208,7 +1212,7 @@ def extract_markers_for_map(mdata, ox_mt, oy_mt, layer_id, game_data, dungeon_lo
                 "map": map_name,
                 "x": px,
                 "y": py,
-                "details": f"Teaches {mv} (repeatable in FRLG+ after first use).",
+                "details": f"Teaches {mv}. Free the first time; in FRLG+ it can be taught again for a fee.",
             })
             continue
 
@@ -1393,7 +1397,7 @@ def extract_markers_for_map(mdata, ox_mt, oy_mt, layer_id, game_data, dungeon_lo
                     "map": map_name,
                     "x": px,
                     "y": py,
-                    "details": "Heal your Pokémon, access PC storage, and visit the 2F Wireless Club.",
+                    "details": "Heal your Pokémon and use the PC.",
                 })
             elif ("_MART" in dest or "DEPARTMENT_STORE_1F" in dest) and ("mart", dest) not in seen_dest:
                 seen_dest.add(("mart", dest))

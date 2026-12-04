@@ -36,18 +36,65 @@
     if (d._chapAvail) return d._chapAvail;
     const chapters = ((d.guide && d.guide.chapters) || []).concat((d.guide && d.guide.postgame) || []);
     const first = {}; // norm species -> chapter index
+    // an encounter method only counts from the chapter that unlocks its rod / field move
+    const unlockAt = (re) => {
+      const i = chapters.findIndex((ch) => (ch.unlocks || []).some((u) => re.test(u)));
+      return i < 0 ? 0 : i;
+    };
+    const smashOut = chapters.some((ch) => (ch.unlocks || []).some((u) => /Rock Smash outside battle/i.test(u)));
+    const gate = {
+      water: unlockAt(/\bSurf\b/i),
+      old_rod: unlockAt(/Old Rod/i),
+      good_rod: unlockAt(/Good Rod/i),
+      super_rod: unlockAt(/Super Rod/i),
+      rock_smash: unlockAt(smashOut ? /Rock Smash outside battle/i : /Rock Smash/i),
+    };
     chapters.forEach((ch, i) => {
       const areas = new Set(ch.areas || []);
       for (const [k, list] of Object.entries(d.avail)) {
         if (first[k] !== undefined) continue;
-        if (list.some((a) => areas.has(a.zoneId))) first[k] = i;
+        if (list.some((a) => areas.has(a.zoneId) && i >= (gate[a.method] || 0))) first[k] = i;
       }
       for (const [k, list] of Object.entries(d.giftAvail)) {
         if (first[k] !== undefined && first[k] <= i) continue;
-        if (list.some((m) => [...areas].some((z) => markerInZone(m, z)))) first[k] = Math.min(first[k] ?? 999, i);
+        const ok = (m) => !m.noAvail && (!m.availableFrom || i >= chapters.findIndex((c) => c.id === m.availableFrom));
+        if (list.some((m) => ok(m) && [...areas].some((z) => markerInZone(m, z)))) first[k] = Math.min(first[k] ?? 999, i);
       }
     });
-    // evolutions inherit availability from their pre-evolution
+    // evolutions inherit availability from their pre-evolution, but a level evolution only
+    // counts from the first chapter whose suggested level reaches it
+    const levelAt = (lv) => {
+      const i = chapters.findIndex((ch) => (+ch.levelCap || 0) >= lv);
+      return i < 0 ? chapters.length : i;
+    };
+    // ...and an item evolution only from the first chapter whose areas hold that item (ball, gift or shop)
+    const itemNames = chapters.map((ch) => {
+      const names = [];
+      for (const m of d.map.markers) {
+        if (!(ch.areas || []).some((z) => markerInZone(m, z))) continue;
+        if (["item", "hidden_item", "tm"].includes(m.category) || m.giftNpc) names.push(PX.norm(m.title));
+        for (const s of m.shop || []) names.push(PX.norm(s.name));
+      }
+      return names;
+    });
+    const itemCache = {};
+    const itemAt = (name) => {
+      const n = PX.norm(name);
+      if (!(n in itemCache)) {
+        const i = itemNames.findIndex((list) => list.some((x) => x.includes(n)));
+        itemCache[n] = i < 0 ? chapters.length : i; // never found in a chapter's areas: not counted
+      }
+      return itemCache[n];
+    };
+    const evoAt = (text) => {
+      const lv = /^Level (\d+)/.exec(text);
+      if (lv) return levelAt(+lv[1]);
+      if (/^Trade/.test(text)) return chapters.length; // needs a second game: never counts as available
+      let at = 0;
+      const use = /^Use (.+?)(?: while holding (.+))?$/.exec(text);
+      if (use) at = Math.max(itemAt(use[1]), use[2] ? itemAt(use[2]) : 0);
+      return at;
+    };
     let changed = true;
     while (changed) {
       changed = false;
@@ -56,11 +103,10 @@
         if (first[k] === undefined) continue;
         for (const e of p.evolutions || []) {
           const kk = PX.norm(e.into);
-          if (first[kk] === undefined || first[kk] > first[k]) {
-            if (first[kk] === undefined) {
-              first[kk] = first[k];
-              changed = true;
-            }
+          const at = Math.max(first[k], evoAt(e.text || ""));
+          if (at < chapters.length && (first[kk] === undefined || first[kk] > at)) {
+            first[kk] = at;
+            changed = true;
           }
         }
       }
@@ -105,6 +151,11 @@
     const nm = PX.norm(b.name);
     const cands = d.map.markers.filter((m) => m.party && m.party.length && PX.norm(m.title).includes(nm) && ["gym", "trainer", "master_trainer"].includes(m.category));
     if (!cands.length) return null;
+    // the normal-mode, first-time team unless the guide names a variant explicitly
+    if (!/challenge|rematch/i.test(b.name)) {
+      const plain = cands.filter((m) => !/\((?:[^)]*\b)?(challenge|rematch|easy)/i.test(m.title));
+      if (plain.length) cands.splice(0, cands.length, ...plain);
+    }
     if (b.map) {
       const inMap = cands.filter((m) => markerInZone(m, b.map));
       if (inMap.length) return inMap[0];

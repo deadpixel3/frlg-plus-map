@@ -100,7 +100,8 @@ class Rom:
                 continue
             out.append(CHARMAP.get(c, ""))
             i += 1
-        return "".join(out)
+        s = "".join(out).replace("オカキクケ", "POKéBLOCK")  # bytes 55-59 are the POKéBLOCK ligature
+        return s.replace("-\n", "-")  # a hyphen that ends a line joins the word, no space
 
     def fixed_text(self, o, n):
         return self.text(o, n)

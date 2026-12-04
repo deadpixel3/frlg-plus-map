@@ -54,6 +54,8 @@ def locate(rom):
         if rom.text(o + 44, 14) == "ULTRA BALL":
             t["items"] = o - 44
     # TM/HM move table: TM01 Focus Punch(264), TM02 Dragon Claw(337), TM03 Water Pulse(352)
+    # Egg moves: flat u16 list, 20000 + species starts a block; Bulbasaur's first is Light Screen (113)
+    t["eggMoves"] = _one(rom.findall(struct.pack("<HH", 20001, 113), 2), "egg moves")
     t["tmMoves"] = _one(rom.findall(struct.pack("<HHH", 264, 337, 352), 2), "TM table")
     # TM/HM learnsets: species 0 zero, Bulbasaur known bitfield (unchanged in vanilla)
     cand = rom.findall(bytes.fromhex("20073584081ee400"), 4)
@@ -184,7 +186,7 @@ EVO_METHODS = {
     1: "Friendship", 2: "Friendship (Day)", 3: "Friendship (Night)", 4: "Level {p}", 5: "Trade",
     6: "Trade holding {item}", 7: "Use {item}", 8: "Level {p} (Atk > Def)", 9: "Level {p} (Atk = Def)",
     10: "Level {p} (Atk < Def)", 11: "Level {p} (personality A)", 12: "Level {p} (personality B)",
-    13: "Level {p}", 14: "Level {p} (empty slot + spare Poké Ball)", 15: "Beauty {p}+",
+    13: "Level {p}", 14: "Level {p} (needs an empty party slot)", 15: "Beauty {p}+",
 }
 
 
@@ -192,6 +194,14 @@ def read_species(rom, t, sp_names, mv_names, ab_names, items):
     tm_moves = [rom.u16(t["tmMoves"] + 2 * i) for i in range(58)]
     tm_codes = [f"TM{i + 1:02d}" for i in range(50)] + [f"HM{i + 1:02d}" for i in range(8)]
     tutor_moves = [rom.u16(t["tutorMoves"] + 2 * i) for i in range(30)]
+    eggm, o, cur = {}, t["eggMoves"], None
+    while rom.u16(o) != 0xFFFF:
+        v = rom.u16(o)
+        if v > 20000:
+            cur = eggm.setdefault(v - 20000, [])
+        elif cur is not None:
+            cur.append(mv_names[v])
+        o += 2
     out = []
     for s in range(1, NUM_SPECIES):
         if 252 <= s <= 276:  # unused "?" placeholders between Celebi and Treecko
@@ -201,7 +211,9 @@ def read_species(rom, t, sp_names, mv_names, ab_names, items):
         t1, t2 = rom.u8(o + 6), rom.u8(o + 7)
         types = [N.TYPE_NAMES[t1]] + ([N.TYPE_NAMES[t2]] if t2 != t1 else [])
         gender = rom.u8(o + 16)
-        gtxt = "Genderless" if gender == 255 else ("100% ♀" if gender == 254 else ("100% ♂" if gender == 0 else f"{round(100 - gender * 100 / 256, 1):g}% ♂"))
+        f8 = round(gender * 8 / 256)  # official ratios are multiples of 1/8 (12.5%)
+        gtxt = ("Genderless" if gender == 255 else "100% F" if gender == 254 else "100% M" if gender == 0
+                else f"{(8 - f8) * 12.5:g}% M, {f8 * 12.5:g}% F")
         held = [items[i]["name"] for i in (rom.u16(o + 12), rom.u16(o + 14)) if i]
         abil = []
         for a in (rom.u8(o + 22), rom.u8(o + 23)):
@@ -242,6 +254,7 @@ def read_species(rom, t, sp_names, mv_names, ab_names, items):
             "growth": N.GROWTH[rom.u8(o + 19)] if rom.u8(o + 19) < 6 else "?",
             "eggGroups": egg, "gender": gtxt, "heldItems": held,
             "evolutions": evos, "learnset": learn, "tmhm": tmhm, "tutor": tutor,
+            "eggMoves": eggm.get(s, []),
         })
     # prevos
     by_name = {p["name"]: p for p in out}

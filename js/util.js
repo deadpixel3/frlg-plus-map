@@ -144,7 +144,13 @@
     return p ? `assets/sprites/pokemon/front/${p.nat}.png` : "";
   };
   PX.itemIconUrl = (name) => {
-    let n = String(name || "").replace(/^Gift:\s*/i, "").replace(/\s*[×x]\s*\d+\s*$/i, "").trim();
+    let n = String(name || "")
+      .replace(/^Inside [^:]*:\s*/i, "") // strip the "Inside <building>:" prefix of interior markers
+      .replace(/^(?:NPC\s+)?Gift:\s*/i, "")
+      .replace(/^Hidden:\s*/i, "")
+      .replace(/\s*[×x]\s*\d+\s*$/i, "")
+      .replace(/^\d+ Coins$/, "Coin Case")
+      .trim();
     const tm = n.match(/^(TM|HM)\s?(\d+)/i);
     if (tm) return `assets/sprites/items/${tm[1].toLowerCase()}${tm[2].padStart(2, "0")}.png`;
     return `assets/sprites/items/${PX.slug(n)}.png`;
@@ -204,11 +210,12 @@
     const w4 = PX.TYPES.filter((t) => def[t] >= 4);
     const w2 = PX.TYPES.filter((t) => def[t] === 2);
     const im = PX.TYPES.filter((t) => def[t] === 0);
-    const b = (t, x) => `<span class="wk-badge${x ? " x4" : ""}" style="--tc:${PX.TYPE_COLORS[t]}" title="${t} hits ${x ? "4" : "2"}×">${x ? "4× " : ""}${t}</span>`;
-    let h = `<span class="wk-lbl">Weak</span>${w4.map((t) => b(t, true)).join("")}${w2.map((t) => b(t, false)).join("")}`;
-    if (!w4.length && !w2.length) h = `<span class="wk-lbl">Weak</span><span class="muted small">nothing</span>`;
+    const b = (t, x) =>
+      `<span class="wk-badge${x ? " x4" : ""}" style="--tc:${PX.TYPE_COLORS[t]}" title="${t} moves hit ${x ? "4" : "2"}×">${x ? '<b class="wk-x">4×</b>' : ""}${t}</span>`;
+    const chips = w4.map((t) => b(t, true)).join("") + w2.map((t) => b(t, false)).join("");
+    let h = `<span class="wk-lbl">Weak to</span><span class="wk-chips">${chips || '<span class="wk-none">nothing</span>'}</span>`;
     if (im.length && !opts.noImmune)
-      h += `<span class="wk-lbl im">Immune</span>${im.map((t) => `<span class="wk-badge im" style="--tc:${PX.TYPE_COLORS[t]}">${t}</span>`).join("")}`;
+      h += `<span class="wk-lbl im">Immune</span><span class="wk-chips">${im.map((t) => `<span class="wk-badge im" style="--tc:${PX.TYPE_COLORS[t]}" title="${t} moves have no effect">${t}</span>`).join("")}</span>`;
     return `<${opts.tag || "div"} class="weak-row">${h}</${opts.tag || "div"}>`;
   };
   PX.weakOf = (name, opts) => {
@@ -234,7 +241,7 @@
           <div class="pm-head">
             ${PX.pokeIcon(mon.species, "poke-icon lg")}
             <div class="pm-id">
-              <div class="pm-name"><a href="#" class="dex-link" data-species="${PX.esc(mon.species)}">${PX.esc(mon.species)}</a> <span class="pm-lv">Lv. ${mon.level}</span></div>
+              <div class="pm-name"><a href="#" class="dex-link" data-species="${PX.esc(mon.species)}">${PX.esc(mon.species)}</a> <span class="pm-lv">${mon.level == null ? "Lv. = your lead" : "Lv. " + mon.level}</span></div>
               <div class="pm-types">${p ? p.types.map((t) => PX.typeBadge(t, true)).join("") : ""}</div>
             </div>
             ${mon.item ? `<span class="pm-item" title="Held: ${PX.esc(mon.item)}">${PX.img(PX.itemIconUrl(mon.item), "item-icon")}<span>${PX.esc(mon.item)}</span></span>` : ""}
@@ -368,10 +375,11 @@
                 : "";
             return `<a href="#" class="enc-row dex-link" data-species="${PX.esc(r.species)}">
               ${PX.pokeIcon(r.species)}
-              <span class="enc-name">${PX.esc(r.species)}<span class="enc-types">${PX.typeBadges(r.species)}</span>${PX.weakOf(r.species, { tag: "span", noImmune: true })}</span>
-              ${pills}
-              <span class="enc-lv">Lv. ${mn === mx ? mn : mn + "–" + mx}</span>
-              <span class="enc-rate"><span class="rate-bar" style="--r:${Math.min(100, uniq[0] || 0)}%"></span>${rateStr}</span>
+              <span class="enc-name"><span class="enc-title"><span class="enc-sp">${PX.esc(r.species)}</span><span class="enc-types">${PX.typeBadges(r.species)}</span></span>${PX.weakOf(r.species, { tag: "span", noImmune: true })}</span>
+              <span class="enc-meta">
+                <span class="enc-rate"><span class="rate-bar" style="--r:${Math.min(100, uniq[0] || 0)}%"></span>${rateStr}</span>
+                <span class="enc-sub"><span class="enc-lv">Lv. ${mn === mx ? mn : mn + "–" + mx}</span>${pills}</span>
+              </span>
             </a>`;
           })
           .join("")}</div></div>`;

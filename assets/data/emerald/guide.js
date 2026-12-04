@@ -17,12 +17,11 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 5,
    "steps": [
-    "Set the clock in your bedroom, then head downstairs and watch Dad on TV with Mom.",
+    "Set the clock in your bedroom, then head downstairs when Mom calls: Dad's Petalburg Gym is on TV, but you just miss him.",
     "Visit the house next door to meet your neighbour (May or Brendan, depending on your character).",
-    "Walk north to **Route 101**, where Professor Birch is being chased by a wild Poochyena.",
+    "Walk north to **Route 101**, where Professor Birch is being chased by a wild Zigzagoon.",
     "Grab a Poké Ball from his bag and choose **Treecko**, **Torchic** or **Mudkip**, then win the fight.",
-    "Return to the lab with Birch; he lets you keep the starter as thanks.",
-    "Before leaving, grab the **Amulet Coin** from your house 1F if it is offered; it doubles prize money when held."
+    "Return to the lab with Birch; he lets you keep the starter as thanks."
    ],
    "tips": [
     "Route 101 only has Wurmple, Poochyena and Zigzagoon at levels 2-3, so this is the safest place to grind your first couple of levels.",
@@ -67,7 +66,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "Continue north to **Route 103** and find your rival studying wild Pokémon by the water.",
     "Win the first rival battle against their level 5 starter.",
     "Go back to Birch's lab in Littleroot to receive the **Pokédex**; your rival gives you a few **Poké Balls**.",
-    "Mom stops you on the way out with the **Running Shoes** (hold B to run).",
+    "Essence starts you with the **Running Shoes** already on (hold B to run); when Mom stops you outside after you get your starter, she is just surprised you already have them.",
     "Return to Oldale and head west toward Route 102 now that the sketching man has moved."
    ],
    "tips": [
@@ -112,7 +111,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 9,
    "steps": [
-    "Battle the Youngsters and Bug Catchers on **Route 102** and comb the grass for new species.",
+    "Battle the Youngsters, the Bug Catcher and the Lass on **Route 102** and comb the grass for new species.",
     "Enter **Petalburg City** and visit the Gym to meet your dad, **Norman**.",
     "Wally walks in; tag along to Route 102 and watch him catch a **Ralts** with a borrowed Pokémon.",
     "Norman tells you to come back once you hold four Badges.",
@@ -131,7 +130,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     },
     {
      "species": "Lotad",
-     "why": "Water/Grass typing shrugs off Roxanne's Rock and Ground moves; Route 102."
+     "why": "Water/Grass typing: Absorb (learned at 7) is super effective against Roxanne's Rock/Ground Geodude and her Rock-type Nosepass; Route 102."
     },
     {
      "species": "Seedot",
@@ -160,7 +159,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "tips": [
     "Shroomish (15% in the woods) knows Absorb from level 1 and makes Roxanne trivial.",
-    "Marill walks the grass of Route 104 (20%) and later becomes Azumarill with Huge Power.",
+    "Marill walks the grass of Route 104 (20%) and evolves into Azumarill at 18; look for one with Huge Power, one of its two possible abilities.",
     "Slakoth is a 5% find in Petalburg Woods; it is slow to train but Slaking hits incredibly hard."
    ],
    "bosses": [],
@@ -193,16 +192,16 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 15,
    "steps": [
-    "Heal up and visit the **Pokémon School**, where a student gives you a **Quick Claw**.",
-    "Grab the free **Great Ball** from the NPC in town and a **Premier Ball** in the apartment building.",
-    "Clear the Gym trainers to soften up their Geodude before the leader.",
+    "Heal up and visit the **Pokémon School**, where the teacher gives you a **Quick Claw**.",
+    "Grab the **Premier Ball** from the girl on 2F of the apartment building (the Devon employee in town gives you a **Great Ball** later, once you recover the Devon Goods).",
+    "Clear the Gym trainers (Youngster Josh, Youngster Tommy and Hiker Marc, all Geodude users) for experience before the leader.",
     "Challenge **Leader Roxanne**: two level 12 Geodude and a level 15 Nosepass that uses Rock Tomb.",
     "Collect the **Stone Badge** and **TM39 Rock Tomb**."
    ],
    "tips": [
     "Water and Grass moves dominate this fight; Fighting moves also work well on Geodude.",
     "If you picked Torchic, an Absorb user like Shroomish or a Water Gun Marill carries this Gym.",
-    "Nosepass has Sturdy, so a single big hit will not knock it out from full HP."
+    "Nosepass may have Sturdy, but in this generation Sturdy only blocks one-hit KO moves like Fissure; a strong Water or Grass hit can still take it out from full HP."
    ],
    "bosses": [
     {
@@ -217,7 +216,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     },
     {
      "species": "Lotad",
-     "why": "Water/Grass typing resists Rock Tomb's Ground partner moves and Absorb drains Geodude; Route 102."
+     "why": "Water/Grass typing makes Absorb (learned at 7) super effective on both Geodude and Nosepass; Route 102."
     },
     {
      "species": "Marill",
@@ -252,15 +251,15 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "Leaving the Gym, you see a Team Aqua Grunt flee with Devon's parcel; follow him east along **Route 116**.",
     "Inside **Rusturf Tunnel**, beat the Grunt (level 11 Poochyena) to recover the **Devon Goods** and save Mr. Briney's Wingull, Peeko.",
     "Return the goods at **Devon Corp.**; on 3F Mr. Stone gives you the **PokéNav**, a **Letter** for Steven, and asks you to deliver the parcel to Slateport.",
-    "As you head out, your rival challenges you in Rustboro with a level 13 Wingull and their level 15 starter.",
+    "As you head out, your rival challenges you in Rustboro with a level 13 partner (Wingull, Lotad, or Torkoal/Slugma depending on your starter) and their level 15 starter.",
     "Visit the **Cutter's House** for **HM01 Cut**.",
     "Go back to Mr. Briney's cottage on Route 104 to set sail."
    ],
    "tips": [
     "Route 116 holds Abra (10%), Nincada (20%), Whismur and a rare Skitty (2%).",
-    "Evolve Nincada at 20 with an empty party slot and a spare Poké Ball to also get Shedinja.",
+    "Evolve Nincada at 20 with an empty party slot to also get Shedinja (no spare Poké Ball needed in this generation).",
     "Rusturf Tunnel is nothing but Whismur, which becomes the bulky Exploud.",
-    "When you return later with the Devon errands done, Devon 3F has an **Exp. Share** for you."
+    "After you deliver the Letter to Steven in Dewford, come back to Devon 3F and Mr. Stone gives you an **Exp. Share**."
    ],
    "bosses": [
     {
@@ -303,7 +302,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "MAP_GRANITE_CAVE_B2F",
     "MAP_GRANITE_CAVE_STEVENS_ROOM"
    ],
-   "levelCap": 14,
+   "levelCap": 19,
    "steps": [
     "Talk to **Mr. Briney** in his cottage; he ferries you to Dewford Town.",
     "Chat with the fisherman by the dock for the **Old Rod**.",
@@ -411,14 +410,14 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "steps": [
     "Mr. Briney drops you on **Route 109**; grab the **Soft Sand** on the beach.",
     "Beat every trainer in the **Seashore House** to earn six **Soda Pop**.",
-    "In Slateport, visit **Stern's Shipyard**; Dock says Captain Stern is at the museum.",
+    "In Slateport, visit **Stern's Shipyard**; Dock says Captain Stern went off somewhere, and you find him upstairs in the **Oceanic Museum**.",
     "Pay the entry fee at the **Oceanic Museum**; a Grunt on 1F hands you **TM46 Thief**. Head upstairs.",
     "Defeat the **Team Aqua Grunts** (Carvanha) on 2F and hand the parcel to Captain Stern while Archie makes his first appearance.",
     "Visit the **Pokémon Fan Club** (Soothe Bell for a friendly lead) and the market for a **Powder Jar**.",
     "Leave Slateport north toward Route 110."
    ],
    "tips": [
-    "The harbour has a DeepSeaTooth and DeepSeaScale on offer; save them for Clamperl later.",
+    "Later, Captain Stern at the Harbor will trade you a DeepSeaTooth or a DeepSeaScale (your choice of one) for the Scanner from the Abandoned Ship; in Essence either item evolves Clamperl when used on it.",
     "Old Rod fishing here gives Magikarp and Tentacool; better water catches come with Surf and the Good Rod.",
     "Carvanha on the Grunts' teams have Rough Skin, so contact moves hurt your attacker."
    ],
@@ -426,11 +425,11 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "recommended": [
     {
      "species": "Marill",
-     "why": "Azumarill at 18 with Huge Power is a mid-game monster; Route 104."
+     "why": "Evolves into Azumarill at 18, a mid-game monster if it has Huge Power (one of its two abilities); Route 104."
     },
     {
      "species": "Makuhita",
-     "why": "Fighting moves break Carvanha and Poochyena; Granite Cave 1F."
+     "why": "Fighting moves are super effective on the museum Grunts' Water/Dark Carvanha (avoid using them on the Zubat); Granite Cave 1F."
     },
     {
      "species": "Shroomish",
@@ -457,11 +456,11 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "levelCap": 20,
    "steps": [
     "Battle up **Route 110**; the Cycling Road above needs a bike, so take the lower path.",
-    "Your rival waits on the route with three Pokémon led by their level 20 starter evolution.",
+    "Your rival waits on the route with three Pokémon: two at level 18 and their level 20 evolved starter as the last one.",
     "In **Mauville City**, **Wally** challenges you outside the Gym with his level 16 Ralts.",
-    "Visit **Rydel's Bike Shop** and choose the **Mach Bike** or **Acro Bike** (you can swap later).",
+    "Visit **Rydel's Bike Shop**: in Essence Rydel gives you both the **Mach Bike** and the **Acro Bike**.",
     "Get **HM06 Rock Smash** from the man in the house near the Mart.",
-    "Pick up the **Coin Case** if you want to play the Game Corner."
+    "If you want to play the Game Corner, trade a **Harbor Mail** (sold at the Slateport Mart) to the woman in the house next to the Mart for the **Coin Case**."
    ],
    "tips": [
     "Route 110 has both Plusle (7%) and Minun (10%) plus Electrike (30%), Gulpin and Oddish.",
@@ -485,15 +484,15 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     },
     {
      "species": "Sableye",
-     "why": "Immune to Ralts' Normal moves and hits back with Dark attacks; Granite Cave."
+     "why": "Its Dark typing makes it immune to Ralts' Confusion, and Astonish (learned at 13) is super effective on Psychic types; Granite Cave."
     },
     {
      "species": "Electrike",
-     "why": "Electric moves deal with the rival's Wingull; Route 110."
+     "why": "The most common catch on Route 110 (30%); Thunder Wave from level 4 and Spark at 20 make it a useful Electric type, though it has no Electric attack before level 20."
     }
    ],
    "unlocks": [
-    "Mach Bike or Acro Bike",
+    "Mach Bike and Acro Bike",
     "HM06 Rock Smash"
    ]
   },
@@ -509,14 +508,14 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 24,
    "steps": [
-    "Before the Gym, consider a quick trip north to **Route 111/112** for a Ground type (see recommendations).",
+    "Routes 111 and 112 are blocked just north of Mauville by boulders that need Rock Smash in the field, which only works after this Gym, so build your team from earlier routes (see recommendations).",
     "Inside the Gym, step on switches to toggle the electric barriers and reach the trainers.",
     "Challenge **Leader Wattson**: Voltorb, Electrike, Magneton and a level 24 Manectric.",
     "Earn the **Dynamo Badge** and **TM34 Shock Wave**; Rock Smash now works in the field.",
-    "Wattson also hands you the **Basement Key** for New Mauville (Surf needed to reach it)."
+    "Wattson's **Basement Key** for New Mauville comes later: after you beat Norman he waits outside the Mauville Gym and hands it over (Surf needed to reach New Mauville)."
    ],
    "tips": [
-    "Voltorb may Selfdestruct, and Ground types are not immune to that; a Sturdy Geodude survives it from full HP.",
+    "Voltorb knows Selfdestruct, and Ground types are not immune to it; a Rock type like Geodude takes only half damage from it.",
     "Magneton is Electric/Steel, so Ground attacks deal four times damage.",
     "Rock Smash rocks on Route 111 hide Geodude at levels 5-20."
    ],
@@ -529,11 +528,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "recommended": [
     {
      "species": "Geodude",
-     "why": "Immune to Electric moves and learns Magnitude at 16; Rock Smash on Route 111 or Granite Cave 1F."
-    },
-    {
-     "species": "Numel",
-     "why": "Fire/Ground, immune to Electric, learns Magnitude at 19; 65% on Route 112."
+     "why": "Immune to Electric moves and learns Magnitude at 16; Granite Cave 1F (10%) now, or Rock Smash on Route 111 after this Gym."
     },
     {
      "species": "Oddish",
@@ -543,7 +538,6 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "unlocks": [
     "Dynamo Badge",
     "TM34 Shock Wave",
-    "Basement Key",
     "Rock Smash outside battle"
    ]
   },
@@ -606,14 +600,14 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "MAP_ROUTE112_CABLE_CAR_STATION",
     "MAP_FIERY_PATH"
    ],
-   "levelCap": 24,
+   "levelCap": 25,
    "steps": [
     "Smash the rocks on south **Route 111** and take on the **Winstrate family**: four battles in a row with no healing.",
     "Win all four for the **Macho Brace**.",
-    "The desert is blocked by a sandstorm for now; grab **TM43 Secret Power** from the man nearby and go west to **Route 112**.",
+    "The desert is blocked by a sandstorm for now, so go west to **Route 112**.",
     "Team Magma blocks the cable car, so enter the **Fiery Path** instead.",
     "Cross the Fiery Path north (the Fire Stone and TM06 Toxic inside need Strength) and exit onto north Route 111.",
-    "Rest at the **Old Lady's Rest Stop** and continue north to Route 113."
+    "Get **TM43 Secret Power** from the man near the **Old Lady's Rest Stop**, rest there and continue north to Route 113."
    ],
    "tips": [
     "Fiery Path has Torkoal at a generous 18%, plus Grimer (7%), Koffing, Machop and Numel.",
@@ -659,10 +653,10 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "steps": [
     "Pick up the **Soot Sack** at the Glass Workshop on **Route 113** and fill it with ash from the grass for flutes later.",
     "In **Fallarbor Town**, learn that Professor Cozmo went to Meteor Falls; the Move Relearner lives here too.",
-    "On **Route 114**, get **TM05 Roar** from a man on the route and **TM28 Dig** from the Fossil Maniac.",
+    "On **Route 114**, get **TM05 Roar** from a man on the route and **TM28 Dig** from the Fossil Maniac's little brother in their house.",
     "Meet **Lanette**, the PC storage designer, in her house.",
     "Enter **Meteor Falls**; Team Magma takes the meteorite from Cozmo and Team Aqua arrives too late.",
-    "Grab the **Moon Stone** and **TM23 Iron Tail** inside, then backtrack to Route 112: the cable car is now clear."
+    "Grab the **Moon Stone** inside (TM23 Iron Tail is on a ledge that needs Surf and Waterfall), then backtrack to Route 112: the cable car is now clear."
    ],
    "tips": [
     "Hack change: Meteor Falls has both **Lunatone and Solrock** (15% each on 1F), so you no longer need to trade for one.",
@@ -731,7 +725,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     },
     {
      "species": "Lotad",
-     "why": "Lombre's Water/Grass typing resists Fire and hits Ground hard; Routes 102/114."
+     "why": "Lombre's Water/Grass typing takes only neutral damage from Fire, and its Water moves hit Fire/Ground Numel and Camerupt four times as hard; Routes 102/114."
     },
     {
      "species": "Makuhita",
@@ -762,8 +756,8 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "Outside, your rival hands you the **Go-Goggles** for the Route 111 desert."
    ],
    "tips": [
-    "Every one of Flannery's Pokémon has Overheat and most use Sunny Day, which weakens Water moves for five turns.",
-    "Torkoal is very bulky physically; special Water or Rock attacks work best.",
+    "Every one of Flannery's Pokémon has Overheat and all four also carry Sunny Day, which weakens Water moves for five turns.",
+    "Torkoal is very bulky physically (140 Defense) but has only 70 Sp. Def, so Water attacks, which are special in this generation, work best.",
     "The Heat Badge lets you use Strength outside battle."
    ],
    "bosses": [
@@ -775,11 +769,11 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "recommended": [
     {
      "species": "Marill",
-     "why": "Azumarill's Thick Fat halves Fire damage and its Water moves sweep; Route 104."
+     "why": "An Azumarill with Thick Fat (one of its two abilities) halves Fire damage, and its Water moves sweep; Route 104."
     },
     {
      "species": "Lotad",
-     "why": "Lombre resists Fire and hits Numel and Camerupt for big damage; Route 114."
+     "why": "Lombre takes neutral Fire damage and its Water moves hit Numel and Camerupt four times as hard; Route 114."
     },
     {
      "species": "Geodude",
@@ -1009,7 +1003,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "recommended": [
     {
      "species": "Electrike",
-     "why": "Manectric's Spark and Thunder handle Pelipper, Skarmory and Swablu; Routes 110/118."
+     "why": "Manectric's Spark, or TM24 Thunderbolt from Wattson, handles Pelipper, Skarmory and Swablu; Routes 110/118."
     },
     {
      "species": "Magnemite",
@@ -1048,9 +1042,9 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "levelCap": 33,
    "steps": [
     "Head south along **Route 120**, using the Devon Scope on more hidden Kecleon if you want them.",
-    "Note the **Ancient Tomb** on this route; its puzzle is for the post-game.",
+    "Note the **Ancient Tomb** on this route; its puzzle needs Pokémon and HMs you get later (see the Sealed Chamber section).",
     "On **Route 121**, a group of Aqua Grunts talks about Mt. Pyre and runs off.",
-    "Visit the **Safari Zone** (500 coins for 30 Safari Balls) and use Pokéblock feeders to lure rare species.",
+    "Visit the **Safari Zone** (¥500 for 30 Safari Balls) and use Pokéblock feeders to lure rare species.",
     "Use the Acro Bike for the northern area and the Mach Bike for the slope to the northwest; **TM22 SolarBeam** is in the northwest.",
     "Continue east to Lilycove City."
    ],
@@ -1101,8 +1095,8 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "steps": [
     "Your rival challenges you outside the **Department Store** with a four-Pokémon team led by a level 34 starter evolution.",
     "Shop the Department Store floors for TMs, vitamins and battle items.",
-    "Pick up **TM44 Rest** from a house and meet the **Move Deleter** if you need to clear HMs.",
-    "Register at the **Contest Hall** for a Contest Pass if you are interested in contests.",
+    "Pick up **TM44 Rest** from a house and meet the **Move Deleter**; in this hack HM moves can be overwritten normally, so it is optional.",
+    "Enter contests at the **Contest Hall** if you are interested; no pass is needed.",
     "A Grunt blocks the cave on the east shore; that is Team Aqua's hideout for later.",
     "Surf south from Route 121 down **Route 122** to Mt. Pyre."
    ],
@@ -1250,15 +1244,15 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 34,
    "steps": [
-    "Surf east from Lilycove's shore into the cave the Grunt was guarding.",
+    "First visit **Slateport Harbor**, where Archie steals Capt. Stern's submarine and taunts you about his Lilycove hideout; this clears the Grunts from the entrance. Then surf east from Lilycove's shore into the hideout.",
     "Use the warp panels to navigate the base; some item balls on B1F are level 30 **Electrode** in disguise.",
     "Find the **Master Ball** on B1F.",
     "On B2F, beat **Aqua Admin Matt** (Mightyena and Golbat, level 34).",
-    "Archie escapes in a submarine toward the open sea; head for Mossdeep next."
+    "Matt reveals Archie has already sailed the stolen submarine to a cave under the sea; head for Mossdeep next."
    ],
    "tips": [
     "Save the Master Ball for a roaming Latias/Latios or one of the post-game legendaries.",
-    "Electrode can Selfdestruct or Explode, so lead with a sturdy Pokémon."
+    "Electrode knows Selfdestruct, so lead with a sturdy Pokémon."
    ],
    "bosses": [
     {
@@ -1335,7 +1329,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     },
     {
      "species": "Poochyena",
-     "why": "Mightyena is immune to Psychic moves and Crunch hits hard; Routes 120/123."
+     "why": "Mightyena is immune to Psychic moves and Bite hits hard (Crunch comes at 47); Routes 120/123."
     }
    ],
    "unlocks": [
@@ -1358,7 +1352,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "MAP_ROUTE126",
     "MAP_UNDERWATER_ROUTE126"
    ],
-   "levelCap": 42,
+   "levelCap": 44,
    "steps": [
     "After the Gym, Team Magma storms the **Space Center** to steal rocket fuel.",
     "Clear the Grunts on 1F (Mightyena, Numel, Baltoy, Zubat; level 26-32).",
@@ -1368,7 +1362,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "Collect the **Sun Stone** from the Space Center scientist."
    ],
    "tips": [
-    "The Space Center double battle (Maxie and Tabitha) is not in this site's trainer data; expect Camerupt and Crobat around level 40.",
+    "In the Space Center double battle Maxie has Mightyena 42, Crobat 43 and Camerupt 44, and Tabitha has Camerupt 36, Mightyena 38 and Golbat 40.",
     "Underwater on Routes 124 and 126 you can catch Clamperl (65%), Chinchou (30%) and a rare Relicanth (5%).",
     "Relicanth is required for the Sealed Chamber post-game puzzle, so grab one now."
    ],
@@ -1481,7 +1475,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "steps": [
     "Dive in Route 126's deep water and surface inside the crater of **Sootopolis City**.",
     "Groudon and Kyogre are clashing in the city; Steven leads you to **Wallace** at the Cave of Origin.",
-    "Wallace sends you to **Sky Pillar** on Route 131; surf west via Routes 129 and 130 past Pacifidlog Town.",
+    "Wallace sends you to **Sky Pillar** on Route 131; surf south from Route 126 through Routes 127 to 130 (Sky Pillar sits just east of Pacifidlog Town).",
     "Climb Sky Pillar to the top, where **Rayquaza** wakes and flies off to Sootopolis.",
     "Return to Sootopolis and watch Rayquaza calm the two titans.",
     "Wallace gives you **HM07 Waterfall** and the Sootopolis Gym opens."
@@ -1490,13 +1484,13 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "Route 129 has a 1% surfing Wailord; you also need a Wailord for the Sealed Chamber.",
     "Route 130's Mirage Island (Wynaut) only appears on some days.",
     "Sky Pillar has Banette, Claydol, Dusclops and a 6% Altaria on 5F.",
-    "Rayquaza cannot be caught yet; come back after the Hall of Fame."
+    "After the Sootopolis crisis ends you can return to Sky Pillar with the Mach Bike and catch the level 70 Rayquaza right away, even before the League."
    ],
    "bosses": [],
    "recommended": [
     {
      "species": "Swablu",
-     "why": "Altaria (35) is a Dragon type for Juan's Kingdra; Routes 114/115 or Sky Pillar 5F."
+     "why": "Altaria (35) is a Dragon type for Juan's Kingdra; Swablu on Routes 114/115 (Altaria itself on Sky Pillar 5F)."
     },
     {
      "species": "Wailmer",
@@ -1504,7 +1498,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     },
     {
      "species": "Duskull",
-     "why": "Dusclops walls physical attackers; Mt. Pyre or Sky Pillar."
+     "why": "Dusclops walls physical attackers; Duskull on Mt. Pyre or Routes 121/123 (Dusclops on Sky Pillar)."
     }
    ],
    "unlocks": [
@@ -1529,7 +1523,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "In the Gym, step on every ice tile in each room to open the stairs; falling through drops you to B1F.",
     "Challenge **Leader Juan**: Luvdisc, Whiscash, Sealeo, Crawdaunt and a level 46 Kingdra.",
     "Earn the **Rain Badge** and **TM03 Water Pulse**; Waterfall now works in the field.",
-    "Waterfall up Route 128's rapids toward Ever Grande City."
+    "Surf east along Route 128 to **Ever Grande City** and use Waterfall there to climb up to the Pokémon League."
    ],
    "tips": [
     "Kingdra is Water/Dragon and only weak to Dragon; it carries Ice Beam, Double Team and Rest, so hit it hard and fast.",
@@ -1548,7 +1542,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     },
     {
      "species": "Magnemite",
-     "why": "Magneton resists Water and Ice and nails most of the team; New Mauville."
+     "why": "Magneton resists Ice and hits the Water types hard, but keep it away from Whiscash's Earthquake; New Mauville."
     },
     {
      "species": "Shroomish",
@@ -1568,7 +1562,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
   {
    "id": "e31",
    "title": "Ever Grande City & Victory Road",
-   "summary": "Climb Route 128's waterfall to Ever Grande and fight through Victory Road and Wally.",
+   "summary": "Surf to Ever Grande, climb its waterfall and fight through Victory Road and Wally.",
    "areas": [
     "MAP_ROUTE128",
     "MAP_EVER_GRANDE_CITY",
@@ -1580,7 +1574,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 45,
    "steps": [
-    "Use **Waterfall** on Route 128 to reach **Ever Grande City** and heal at its Pokémon Center.",
+    "Surf east from Route 128 into **Ever Grande City**, use **Waterfall** to climb to the upper level and heal at its Pokémon Center.",
     "Make sure your party can use Strength, Rock Smash, Flash, Surf and Waterfall for **Victory Road**.",
     "At the cave entrance, **Wally** challenges you: Altaria, Delcatty, Roselia, Magneton and a level 45 Gardevoir.",
     "Navigate the three floors, picking up **TM29 Psychic** on B1F.",
@@ -1708,7 +1702,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "steps": [
     "You wake up at home; Dad gives you the **S.S. Ticket** for the S.S. Tidal.",
     "When the TV report asks about a Pokémon's colour, your answer decides whether **Latias** (red) or **Latios** (blue) roams Hoenn.",
-    "Visit Professor Birch: once your Pokédex is upgraded he offers one Johto starter (**Chikorita**, **Cyndaquil** or **Totodile**).",
+    "Birch upgrades your Pokédex to National Mode; once you complete the Hoenn Pokédex he gives you all three Johto starters (**Chikorita**, **Cyndaquil** and **Totodile**, level 5), a hack change from vanilla's one.",
     "Fly to Mossdeep and take the **Beldum** Steven left in his house.",
     "Hunt the roaming Eon Pokémon with fast Pokémon, Mean Look users or the Master Ball."
    ],
@@ -1728,7 +1722,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     },
     {
      "species": "Chikorita",
-     "why": "Johto starter gift for your collection; Birch's lab."
+     "why": "All three Johto starters are yours after completing the Hoenn Pokédex; Birch's lab."
     }
    ]
   },
@@ -1761,21 +1755,21 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "levelCap": 50,
    "steps": [
     "Show the S.S. Ticket at Slateport or Lilycove harbour and sail to the **Battle Frontier**; grab **TM49 Snatch** on board.",
-    "In the Frontier's Pokémon Center, an NPC gives you a level 70 **Jirachi** plus the **Eon Ticket**, **Aurora Ticket**, **Mystic Ticket** and **Old Sea Map**.",
+    "In the Frontier's Pokémon Center, Sharon gives you the **Eon Ticket**, **Aurora Ticket**, **Mystic Ticket** and **Old Sea Map**; Greg gives a level 70 **Jirachi** once you show the Hoenn Pokédex diploma from Lilycove's Cove Lily Motel.",
     "Visit **Scott's house** for rare berries as your Frontier record grows.",
     "Challenge the seven facilities to earn Battle Points and Silver/Gold Symbols.",
-    "Spend BP at the **Exchange Service Corner** on held items, TMs and decorations.",
+    "Spend BP at the **Exchange Service Corner** on held items, vitamins and decorations.",
     "Surf around the east side to **Artisan Cave** to catch Smeargle (levels 40-50)."
    ],
    "tips": [
-    "Hack change: all four event items and Jirachi are free here, so every event island and Mythical is obtainable without Mystery Gift.",
+    "Hack change: all four event items are free here and Jirachi only needs the Hoenn Pokédex diploma, so every event island and Mythical is obtainable without Mystery Gift.",
     "Smeargle can Sketch any move it sees, which makes it a great support Pokémon."
    ],
    "bosses": [],
    "recommended": [
     {
      "species": "Jirachi",
-     "why": "Level 70 Steel/Psychic gift with great typing; Frontier Pokémon Center."
+     "why": "Level 70 Steel/Psychic gift with great typing; Frontier Pokémon Center once you have the Hoenn Pokédex diploma."
     },
     {
      "species": "Smeargle",
@@ -1813,7 +1807,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "Sail back to Lilycove when you are done; the island can only be visited with the ticket."
    ],
    "tips": [
-    "This island static is not listed in the site's marker data, so check its level in battle.",
+    "The Eon Pokémon here is level 50 and holds a Soul Dew.",
     "Catching both Eon Pokémon in one save is possible because the other one roams."
    ],
    "bosses": [],
@@ -1992,7 +1986,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "tips": [
     "Mew moves when you move; corner it against the grass edges before touching it.",
-    "These legendaries have no static markers in the site data, so confirm levels in battle."
+    "Mew and Deoxys are level 30; Ho-Oh and Lugia are level 70."
    ],
    "bosses": [],
    "recommended": [
@@ -2152,7 +2146,8 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "tips": [
     "Hack change: Altering Cave's table holds Mareep, Houndour, Stantler, Shuckle, Teddiursa, Smeargle, Aipom and Pineco instead of only Zubat.",
-    "Octillery is a 1% Super Rod catch in the southeast Safari area."
+    "Octillery is a 1% Super Rod catch in the southeast Safari area.",
+    "The **Desert Underpass** (Route 114, Fossil Maniac's tunnel) holds the two Hoenn starters you did not pick at level 5, plus the fossil you left behind."
    ],
    "bosses": [],
    "recommended": [

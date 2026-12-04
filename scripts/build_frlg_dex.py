@@ -567,7 +567,7 @@ def evo_text(method, param, param2, items):
     if method == "EVO_LEVEL_NINJASK":
         return "Level %s" % param
     if method == "EVO_LEVEL_SHEDINJA":
-        return "Level %s (extra party slot + Poké Ball)" % param
+        return "Level %s (needs an empty party slot)" % param
     if method == "EVO_BEAUTY":
         return "Beauty %s" % param
     if method == "EVO_STONE_HELD":

@@ -160,6 +160,302 @@ def inject_frlg_champion(data, fix_sp, fix_mv):
     print("frlg: injected Champion marker with", len(variants), "teams")
 
 
+CLASS_FIXES = [  # constant-derived class name -> the name the game shows
+    (r"\bSwimmer M\b", "Swimmer♂"), (r"\bSwimmer F\b", "Swimmer♀"), (r"\bSis And Bro\b", "Sis and Bro"),
+    (r"\bSr And Jr\b", "Sr. and Jr."), (r"\bPokémon Prof\b(?!\.)", "Pokémon Prof."), (r"\bRs (?=[A-Z])", ""),
+]
+# rival's starter line -> the starter the player picked
+RIVAL_PICK = {}
+for _picked, _line in (("Bulbasaur", ("Charmander", "Charmeleon", "Charizard")),
+                       ("Squirtle", ("Bulbasaur", "Ivysaur", "Venusaur")),
+                       ("Charmander", ("Squirtle", "Wartortle", "Blastoise"))):
+    for _s in _line:
+        RIVAL_PICK[_s] = _picked
+
+
+def _decomp_trainers():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build_map_data as B
+    parties = B.parse_party_file(B.REPO / "src/data/trainer_parties.h")
+    return B, B.parse_trainers_file(B.REPO / "src/data/trainers.h", parties)
+
+
+def fix_frlg_trainers(data, fix_sp, fix_mv, dex_tms=None):
+    """Correct boss/rival markers that the map builder labels from decomp constants:
+    rival placeholder name TERRY, unlabelled starter variants, the missing Oak's Lab battle,
+    rematch + Challenge Mode Elite Four teams, Gym Leader rematches (Seven Island Battle House),
+    constant-style class names and a junk Gym marker."""
+    B, trainers = _decomp_trainers()
+    markers = data["markers"]
+
+    def clean(p):
+        out = []
+        for mon in p:
+            mon = dict(mon)
+            mon["species"] = fix_sp(mon["species"])
+            if mon.get("moves"):
+                mon["moves"] = [fix_mv(x) for x in mon["moves"]]
+            out.append(mon)
+        return out
+
+    def rival_label(party):
+        ace = party[-1]["species"] if party else ""
+        return f"You chose {RIVAL_PICK.get(fix_sp(ace), '?')}"
+
+    zone = {z["id"]: (L["id"], z) for L in data["layers"] for z in L["zones"]}
+
+    def tile_xy(map_id, tx, ty):
+        lid, z = zone[map_id]
+        return lid, z["x"] + tx * 16 + 8, z["y"] + ty * 16 + 8
+
+    # 1. junk marker
+    markers[:] = [m for m in markers if not (m["category"] == "gym" and not m.get("party") and m["title"].endswith(" Gym Gym"))]
+
+    # 2. merge the three starter variants of each rival story battle into one marker
+    groups = {}
+    keep = []
+    for m in markers:
+        t = m["title"]
+        rm = re.match(r"^Rival (Early|Late) Terry", t)
+        if rm:  # Route 22 has two separate rival battles (early and late)
+            groups.setdefault((m["map"], m["layer"], rm.group(1)), []).append(m)
+        else:
+            keep.append(m)
+    for (mname, lid, _stage), ms in groups.items():
+        order = {"Bulbasaur": 0, "Squirtle": 1, "Charmander": 2}
+        ms.sort(key=lambda x: order.get(RIVAL_PICK.get(x["party"][-1]["species"], ""), 9))
+        first = ms[0]
+        title = "Rival (Story Event)"
+        if mname == "Route 22":  # two separate battles on the same spot
+            title = "Rival: first Route 22 battle (Story Event)" if _stage == "Early" else "Rival: before Victory Road (Story Event)"
+        extra = {"x": first["x"] + 16} if (mname == "Route 22" and _stage == "Late") else {}
+        keep.append({**first, **extra, "title": title, "label": rival_label(first["party"]),
+                     "variants": [{"label": rival_label(o["party"]), "party": o["party"], "double": o.get("double", False)} for o in ms[1:]],
+                     "details": "Story battle against your rival. Their team depends on the starter you picked."})
+    markers[:] = keep
+
+    # 3. Oak's Lab rival battle (Pallet Town, lab door)
+    if not any(m["id"] == "kanto:PalletTown_ProfessorOaksLab:rival" for m in markers) and "MAP_PALLET_TOWN" in zone:
+        lid, x, y = tile_xy("MAP_PALLET_TOWN", 16, 13)
+        teams = []
+        for picked, rival in (("Bulbasaur", "CHARMANDER"), ("Squirtle", "BULBASAUR"), ("Charmander", "SQUIRTLE")):
+            tr = trainers.get(f"TRAINER_RIVAL_OAKS_LAB_{rival}")
+            if tr and tr["party"]:
+                teams.append({"label": f"You chose {picked}", "party": clean(tr["party"]), "double": False})
+        if teams:
+            markers.append({"id": "kanto:PalletTown_ProfessorOaksLab:rival", "layer": lid, "category": "gym",
+                            "title": "Inside Pallet Town — Professor Oak's Lab: Rival (Story Event)", "map": "Pallet Town",
+                            "x": x, "y": y, "double": False, "party": teams[0]["party"], "label": teams[0]["label"],
+                            "variants": teams[1:], "details": "First rival battle, right after you pick your starter. You can lose it and the story still continues."})
+
+    # 3b. Professor Oak superboss (Oak's Lab, after all 151 Master Trainers); his levels are +5 in Challenge
+    #     and -5 in Easy Mode regardless of the map (special case in src/battle_main.c)
+    oak = trainers.get("TRAINER_MASTER_OAK")
+    if oak and oak["party"] and not any(m["id"] == "kanto:PalletTown_ProfessorOaksLab:oak" for m in markers) and "MAP_PALLET_TOWN" in zone:
+        lid, x, y = tile_xy("MAP_PALLET_TOWN", 16, 13)
+        p = clean(oak["party"])
+        markers.append({"id": "kanto:PalletTown_ProfessorOaksLab:oak", "layer": lid, "category": "gym",
+                        "title": "Inside Pallet Town — Professor Oak's Lab: Pokémon Prof. Oak (Superboss)", "map": "Pallet Town",
+                        "x": x + 16, "y": y, "double": False, "party": p, "label": "Normal",
+                        "variants": [{"label": "Challenge Mode", "party": [{**mon, "level": mon["level"] + 5} for mon in p], "double": False}],
+                        "badge": "FRLG+", "details": "Secret superboss. Talk to Professor Oak after earning all 151 Master Trainer titles. "
+                                                       "Challenge Mode adds 5 levels (Easy Mode subtracts 5)."})
+
+    # 4. Elite Four: *_CHALLENGE_2 is the rematch Challenge Mode team, not the first Challenge Mode team
+    sig = {}
+    for tid, tr in trainers.items():
+        if tr["party"]:
+            sig[tuple((fix_sp(p["species"]), p["level"]) for p in tr["party"])] = tid
+    for m in markers:
+        if m["category"] != "gym" or not m.get("party"):
+            continue
+        tid = sig.get(tuple((p["species"], p["level"]) for p in m["party"]), "")
+        if re.search(r"_CHALLENGE_2$", tid) and m["title"].endswith("(Challenge Mode)"):
+            m["title"] = m["title"].replace("(Challenge Mode)", "(Rematch, Challenge Mode)")
+            m["details"] = "Post-game rematch team in Challenge Mode (FRLG+)."
+
+    # 5. Gym Leader rematches: Seven Island Battle House basement (FAQ: invite them with a full Fame Checker entry)
+    if not any(m["id"].startswith("sevii:SevenIsland_House_Room2:") for m in markers) and "MAP_SEVEN_ISLAND" in zone:
+        lid, x, y = tile_xy("MAP_SEVEN_ISLAND", 12, 9)
+        leaders = [("BROCK", "Brock"), ("MISTY", "Misty"), ("LT_SURGE", "Lt. Surge"), ("ERIKA", "Erika"),
+                   ("KOGA", "Koga"), ("SABRINA", "Sabrina"), ("BLAINE", "Blaine")]
+        teams = []
+        for key, name in leaders:
+            for suffix, tag in (("", ""), ("_CHALLENGE", " (Challenge)")):
+                tr = trainers.get(f"TRAINER_{key}_REMATCH{suffix}")
+                if tr and tr["party"]:
+                    teams.append({"label": name + tag, "party": clean(tr["party"]), "double": False})
+        if teams:
+            markers.append({"id": "sevii:SevenIsland_House_Room2:leaders", "layer": lid, "category": "gym",
+                            "title": "Inside Seven Island — Battle House: Gym Leader Rematches", "map": "Seven Island",
+                            "x": x, "y": y, "double": False, "party": teams[0]["party"], "label": teams[0]["label"],
+                            "variants": teams[1:], "badge": "FRLG+",
+                            "details": "Post-game. Show the old woman here a full Fame Checker entry for a Gym Leader; once her "
+                                       "Spearow delivers the invitation, that leader visits the basement from time to time for a "
+                                       "rematch. Giovanni cannot be rematched."})
+
+    # 7. Difficulty levels. Stored levels are Normal mode. In Challenge Mode the game adds the map's
+    #    level_scaling (Easy subtracts it); +3 more for the Route 22 rival before Victory Road and +5 more
+    #    for Elite Four / Champion rematches (src/battle_main.c, GetScaledLevel in src/battle_setup.c).
+    #    Battle House rematches: min(base + growth, 75) + scaling, growth +1 per rematch up to +12.
+    #    Master Trainers: every Pokémon is created at your lead Pokémon's level.
+    if not data["meta"].get("difficultyLevelsApplied"):
+        dmaps = {}
+        for mj in (B.REPO / "data" / "maps").glob("*/map.json"):
+            j = json.loads(mj.read_text())
+            dmaps[B.pretty_map_name(j["name"])] = int(j.get("level_scaling") or 0)
+        explicit = {"kanto:PalletTown_ProfessorOaksLab:rival": dmaps.get(B.pretty_map_name("PalletTown_ProfessorOaksLab"), 0),
+                    "sevii:SevenIsland_House_Room2:leaders": dmaps.get(B.pretty_map_name("SevenIsland_House_Room2"), 0)}
+
+        def extra_for(party):
+            tid = sig.get(tuple((p["species"], p["level"]) for p in party), "")
+            if re.match(r"TRAINER_RIVAL_ROUTE22_LATE_", tid):
+                return 3
+            if re.match(r"TRAINER_(ELITE_FOUR_\w+_2|ELITE_FOUR_\w+_CHALLENGE_2|CHAMPION_REMATCH_\w+)$", tid):
+                return 5
+            return 0
+
+        def shift(party, n, cap=None):
+            return [{**mon, "level": max(1, min(cap, mon["level"]) + n if cap else mon["level"] + n)} for mon in party]
+
+        for m in markers:
+            if m["category"] == "master_trainer":
+                for mon in m.get("party") or []:
+                    mon.pop("level", None)
+                m["levelScales"] = True
+                sp = re.match(r"^(.+?) Master", m["title"])
+                sp = sp.group(1) if sp else "that Pokémon"
+                ev = " Your lead must also have at least 100 total EVs." if sp in ("Ditto", "Articuno", "Zapdos", "Moltres", "Mewtwo", "Mew") else ""
+                m["details"] = (f"Post-game Master Trainer. Lead with your own {sp}: only your first Pokémon battles, and theirs "
+                                f"is created at your lead's level.{ev} Win to earn the {sp} Master title.")
+                continue
+            if not m.get("party") or m["category"] not in ("trainer", "gym"):
+                continue
+            if m["id"] == "kanto:PalletTown_ProfessorOaksLab:oak":
+                continue
+            sc = explicit.get(m["id"], dmaps.get(m["map"], 0))
+            house = m["id"] == "sevii:SevenIsland_House_Room2:leaders"
+            tabs = [m] + (m.get("variants") or []) + (m.get("rematches") or [])
+            heads = [m["title"] + " " + (m.get("label") or "")] + [t.get("label", "") for t in tabs[1:]]
+            has_ch_tab = any(re.search(r"challenge", h, re.I) for h in heads)
+            # a separate "(Challenge Mode)" marker for the same boss means Challenge Mode uses another team
+            base_title = re.sub(r"\s*\((Story Event|Rematch)\)$", "", m["title"])
+            sibling = (m["category"] == "gym" and "(Challenge" not in m["title"] and any(
+                o is not m and o["map"] == m["map"] and o["title"].startswith(base_title) and "Challenge" in o["title"] for o in markers))
+            plain = set()
+            for tab, head in zip(tabs, heads):
+                ex = extra_for(tab["party"])
+                if re.search(r"challenge", head, re.I):
+                    tab["party"] = shift(tab["party"], sc + (ex if sc > 0 else 0), 75 if house else None)
+                elif sc > 0:
+                    plain.add(sc + ex)
+            base = (m.get("details") or "").rstrip()
+            if house:
+                note = ("Levels shown are the first visit; every rematch adds 1 level (up to +12), capped at Lv. 75, "
+                        "then Challenge Mode adds 5 (Easy Mode subtracts 5).")
+            elif not plain:
+                note = ""
+            else:
+                v = sorted(plain)
+                amt = str(v[0]) if len(v) == 1 else f"{v[0]} ({v[-1]} for the rematch teams)"
+                if has_ch_tab or sibling or "(Challenge" in m["title"]:
+                    note = f"Levels shown are Normal mode; Easy Mode subtracts {amt}. Challenge Mode uses its own team (see the Challenge tab or marker)."
+                else:
+                    note = f"Levels shown are Normal mode; Challenge Mode adds {amt} (Easy Mode subtracts {amt})."
+            if note:
+                m["details"] = (base + " " if base else "") + note
+        data["meta"]["difficultyLevelsApplied"] = True
+
+    # FEATURES.md: tutors charge after the first lesson (the old text said "repeatable after first use")
+    for m in markers:
+        if m.get("sub") == "Move Tutor" and "(repeatable in FRLG+ after first use)" in (m.get("details") or ""):
+            m["details"] = m["details"].replace(" (repeatable in FRLG+ after first use).", ". Free the first time; in FRLG+ it can be taught again for a fee.")
+
+    # 8. Poké Marts: real inventories from the decomp's pokemart lists; drop wrong markers
+    markers[:] = [m for m in markers if not (m.get("sub") == "Move Tutor" and m["title"].endswith("Move Tutor: Special Move"))]
+    markers[:] = [m for m in markers if m["id"] not in ("kanto:PokemonLeague_LoreleisRoom:pcwarp:0", "sevii:BattleFrontier_OutsideWest:martwarp:4")]
+    for m in markers:
+        if m.get("sub") == "Pokémon Center":
+            m["details"] = "Heal your Pokémon and use the PC."
+    items_db = B.parse_items()
+    tm_moves = (dex_tms or {})
+
+    def shop_list(map_dir, labels=None, tag=""):
+        txt = (B.REPO / "data" / "maps" / map_dir / "scripts.inc").read_text()
+        out = []
+        for lab in labels or re.findall(r"\bpokemart\s+(\w+)", txt):
+            blk = re.search(rf"^{lab}::\s*\n(.*?)ITEM_NONE", txt, re.S | re.M)
+            if not blk:
+                continue
+            for it in re.findall(r"\.2byte\s+(ITEM_\w+)", blk.group(1)):
+                info = items_db.get(it, {"name": B.title_from_const(it, "ITEM_"), "price": 0})
+                nm = info["name"]
+                if re.match(r"^(TM|HM)\d\d$", nm) and tm_moves.get(nm):
+                    nm = f"{nm} ({tm_moves[nm]})"
+                out.append({"name": nm + tag, "price": info.get("price", 0),
+                            "icon": f"assets/sprites/items/{re.sub(r'[^a-z0-9]', '', info['name'].lower().replace('é', 'e'))}.png"})
+        return out
+
+    by_title = {}
+    for m in markers:
+        if m.get("sub") in ("Poké Mart", "Pokémon Center"):
+            by_title[m["title"]] = m
+    for d in sorted((B.REPO / "data" / "maps").iterdir()):
+        mm = re.match(r"^(\w+?)_(Mart|DepartmentStore_\dF)$", d.name)
+        if not mm or not (d / "scripts.inc").exists() or "pokemart" not in (d / "scripts.inc").read_text():
+            continue
+        town = B.pretty_map_name(mm.group(1))
+        dept = mm.group(2).startswith("Department")
+        mk = by_title.get(f"{town} {'Dept. Store' if dept else 'Poké Mart'}")
+        if not mk:
+            continue
+        floor = f" · {mm.group(2)[-2:]}" if dept else ""
+        mk.setdefault("shop", [])
+        mk["shop"] += shop_list(d.name, tag=floor)
+    ip = by_title.get("Indigo Plateau — Exterior Pokémon Center")
+    if ip:
+        ip["shop"] = shop_list("IndigoPlateau_PokemonCenter_1F")
+        ip["details"] = "Heal your Pokémon and use the PC. The clerk inside sells items."
+    for m in markers:
+        if m.get("shop"):
+            seen, uniq = set(), []
+            for s_ in m["shop"]:
+                if s_["name"] not in seen:
+                    seen.add(s_["name"])
+                    uniq.append(s_)
+            m["shop"] = uniq
+            if m.get("sub") == "Poké Mart":
+                m["details"] = f"Sells {len(uniq)} items."
+    # Two Island's market grows with the story (VAR_MAP_SCENE_TWO_ISLAND)
+    if "MAP_TWO_ISLAND" in zone and not any(m["id"] == "sevii:TwoIsland:shop" for m in markers):
+        j = json.loads((B.REPO / "data/maps/TwoIsland/map.json").read_text())
+        obj = next((o for o in j["object_events"] if "Clerk" in o["script"] or "Shop" in o["script"]), None)
+        if obj:
+            lid, x, y = tile_xy("MAP_TWO_ISLAND", obj["x"], obj["y"])
+            stages = [("TwoIsland_Items_ShopInitial", " · at first"), ("TwoIsland_Items_ShopExpanded1", " · after rescuing Lostelle"),
+                      ("TwoIsland_Items_ShopExpanded2", " · after becoming Champion"),
+                      ("TwoIsland_Items_ShopExpanded3", " · after the Ruby & Sapphire quest")]
+            full = []
+            prev = set()
+            for lab, tag in stages:
+                lst = shop_list("TwoIsland", [lab])
+                full += [{**x, "name": x["name"] + tag} for x in lst if x["name"] not in prev]
+                prev |= {x["name"] for x in lst}
+            markers.append({"id": "sevii:TwoIsland:shop", "layer": lid, "category": "npc", "sub": "Poké Mart",
+                            "title": "Two Island Market", "map": "Two Island", "x": x, "y": y, "shop": full,
+                            "details": "Stock grows in steps (one step per visit): after rescuing Lostelle, after becoming Champion "
+                                       "and after restoring the Network Machine with the Ruby and Sapphire."})
+
+    # 6. class names as the game shows them; rival / champion have no fixed name
+    for m in markers:
+        t = m["title"]
+        for pat, rep in CLASS_FIXES:
+            t = re.sub(pat, rep, t)
+        t = t.replace("Champion Terry", "Champion (Rival)")
+        m["title"] = t
+    print("frlg: trainer/boss markers fixed,", len(markers), "markers")
+
+
 def relayout_frlg(data):
     """Place every interior / dungeon next to its entrance, with connector lines (see layout_insets.py)."""
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -216,6 +512,8 @@ def finalize_frlg():
         if m.get("species"):
             m["species"] = fix_sp(m["species"])
     inject_frlg_champion(data, fix_sp, fix_mv)
+    fix_frlg_trainers(data, fix_sp, fix_mv, dex.get("tms"))
+    apply_avail_hints(data, "frlg")
     meta = data["meta"]
     meta.update({"id": "frlg", "game": "Pokémon FireRed & LeafGreen+", "short": "FRLG+", "region": "Kanto",
                  "versions": ["FR", "LG"]})
@@ -225,6 +523,111 @@ def finalize_frlg():
     print("frlg: map.js written", len(data["markers"]), "markers")
 
 
+GENDER_TEXT = {"100% ♂": "100% M", "100% ♀": "100% F", "87.9% ♂": "87.5% M, 12.5% F", "75.4% ♂": "75% M, 25% F",
+               "50.4% ♂": "50% M, 50% F", "25.4% ♂": "25% M, 75% F", "12.1% ♂": "12.5% M, 87.5% F"}
+SHEDINJA_OLD = ("Level 20 (empty slot + spare Poké Ball)", "Level 20 (extra party slot + Poké Ball)")
+SHEDINJA_NEW = "Level 20 (needs an empty party slot)"
+
+
+def _fix_text(o):
+    """Recursively fix ROM-decoding artifacts in every string of a JSON tree."""
+    if isinstance(o, str):
+        s = o.replace("オカキクケ", "POKéBLOCK").replace("POKéBLOCK Case", "Pokéblock Case")
+        s = re.sub(r"(?<=[A-Za-z])- (?=[a-z])", "-", s)  # "seafloor- dwelling": hyphen at a ROM line break
+        return SHEDINJA_NEW if s in SHEDINJA_OLD else s
+    if isinstance(o, list):
+        return [_fix_text(x) for x in o]
+    if isinstance(o, dict):
+        return {k: _fix_text(v) for k, v in o.items()}
+    return o
+
+
+AVAIL_HINTS = {
+    # marker id -> availability hint used by the walkthrough's "counters available by now"
+    "frlg": {"kanto:CinnabarIsland_PokemonLab_Entrance:legend:0": {
+        "noAvail": True,
+        "details": "Emergency gift only: the scientist gives this Lv. 15 Tentacool if you are stuck on Cinnabar Island "
+                   "with no Pokémon that knows Surf or can learn it from your HM03."}},
+    "emerald": {
+        "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB:gift:": {"availableFrom": "p01",
+            "details": "Birch gives all three Johto starters once you complete the Hoenn Pokédex (after the Hall of Fame)."},
+        "MAP_MOSSDEEP_CITY_STEVENS_HOUSE:gift:": {"availableFrom": "p01",
+            "details": "Steven leaves this Beldum in his house after you enter the Hall of Fame."},
+        "MAP_RUSTBORO_CITY_DEVON_CORP_2F:gift:": {"availableFrom": "e18",
+            "details": "Revived from the Root Fossil (Lileep) or Claw Fossil (Anorith) you pick in Mirage Tower."},
+    },
+}
+
+
+def apply_avail_hints(data, game):
+    ms = data["markers"]
+    if game == "frlg" and not any(m["id"] == "kanto:SilphCo_7F:linkbracelet" for m in ms):
+        rival = next(m for m in ms if m["id"].startswith("kanto:SilphCo_7F:story:"))
+        ms.append({"id": "kanto:SilphCo_7F:linkbracelet", "layer": rival["layer"], "category": "npc", "giftNpc": True,
+                   "title": "Gift: Link Bracelet", "map": rival["map"], "x": rival["x"] + 16, "y": rival["y"],
+                   "details": "Your rival gives you the Link Bracelet right after your Silph Co. 7F battle "
+                              "(SilphCo_7F_EventScript_RivalGivesLinkBracelet). It evolves the Pokémon that "
+                              "normally evolve by trade, without trading."})
+    for m in ms:
+        # hidden items with ITEM_NONE are Game Corner coins (flag ..._COINS_n; data/scripts/obtain_item.inc)
+        cm = re.match(r"^(.*Hidden: )\?+ ×(\d+)$", m.get("title", ""))
+        if game == "frlg" and cm:
+            m["title"] = f"{cm.group(1)}{cm.group(2)} Coins"
+            m["details"] = f"{cm.group(2)} hidden coins on the floor. You need the Coin Case to pick them up."
+        for key, hint in AVAIL_HINTS[game].items():
+            if m["id"] == key or (key.endswith(":") and m["id"].startswith(key) and m.get("category") == "pokemon"):
+                m.update(hint)
+
+
+def fix_emerald_data():
+    """ROM-verified corrections to the Emerald Essence map/dex data (idempotent)."""
+    mp, dp = DATA / "emerald" / "map.js", DATA / "emerald" / "dex.js"
+    data = _fix_text(load_js(mp, "map"))
+    ms = data["markers"]
+    # The Mystery Gift man (gfx 223) in every Pokémon Center 2F only hands out an Eon Ticket through
+    # a Mystery Event, which the game cannot receive without link hardware: not a real gift.
+    ms[:] = [m for m in ms if not ((m.get("sprite") or "").endswith("/ow/223.png") and m.get("giftNpc"))]
+    # Battle Frontier PC 1F: Sharon (gfx 40) gives all four event items at once (ROM 0267C4D).
+    bf = "MAP_BATTLE_FRONTIER_POKEMON_CENTER_1F"
+    sharon = [m for m in ms if m["id"].startswith(bf + ":gift:") and (m.get("sprite") or "").endswith("/ow/40.png")]
+    if sharon and not any(m["id"] == bf + ":sharon" for m in ms):
+        first = sharon[0]
+        ms[:] = [m for m in ms if m not in sharon]
+        ms.append({**first, "id": bf + ":sharon", "title": "Gift: Eon Ticket, Old Sea Map, MysticTicket, AuroraTicket",
+                   "details": "Sharon gives all four event items for free: Eon Ticket (Southern Island), Old Sea Map "
+                              "(Faraway Island), MysticTicket (Navel Rock) and AuroraTicket (Birth Island)."})
+    for m in ms:
+        if m["id"] == bf + ":gift:1" and m.get("species") == "Jirachi":
+            m["title"] = "Gift Jirachi (Lv. 70)"
+            m["details"] = ("Greg gives Jirachi once you have the Hoenn Pokédex diploma "
+                            "(complete the Hoenn Dex and get the diploma in Lilycove City).")
+        if m["id"].startswith("MAP_LITTLEROOT_TOWN_") and m["id"].endswith("_1F:gift:1") and m.get("itemId") == 189:
+            m["details"] = "Mom gives this after you win Norman's Balance Badge. Doubles prize money if the holder battles."
+    # Desert Underpass is not drawn on the map (excluded layout); its entrance is the far end of the
+    # Fossil Maniac's tunnel (tile 6,1), which the ROM walls off until FLAG_SYS_GAME_CLEAR (0x864).
+    if not any(m["id"].startswith("MAP_DESERT_UNDERPASS:") for m in ms):
+        tun = next(z for L in data["layers"] for z in L.get("zones", []) if z.get("id") == "MAP_ROUTE114_FOSSIL_MANIACS_TUNNEL")
+        x, y = tun["x"] + 6 * 16 + 8, tun["y"] + 1 * 16 + 8
+        base = {"layer": "hoenn", "map": "Desert Underpass", "y": y}
+        ms.append({**base, "id": "MAP_DESERT_UNDERPASS:starters", "category": "pokemon", "x": x - 10,
+                   "title": "Desert Underpass: 2 starters (Lv. 5)", "icon": "assets/sprites/items/pokeball.png",
+                   "details": "After you enter the Hall of Fame, the wall at the back of the Fossil Maniac's tunnel opens into the "
+                              "Desert Underpass. Two Poké Balls there hold the two Hoenn starters you did not pick, at Lv. 5."})
+        ms.append({**base, "id": "MAP_DESERT_UNDERPASS:fossil", "category": "npc", "x": x + 10, "giftNpc": True,
+                   "title": "Desert Underpass: the other fossil", "icon": "assets/sprites/items/clawfossil.png",
+                   "details": "The fossil you left behind in Mirage Tower (Root Fossil or Claw Fossil). After the Hall of Fame only."})
+    apply_avail_hints(data, "emerald")
+    data["meta"]["totalMarkers"] = len(ms)
+    write_js(mp, "emerald", "map", data)
+    dex = _fix_text(load_js(dp, "dex"))
+    for s in dex.get("species", []):
+        s["gender"] = GENDER_TEXT.get(s.get("gender"), s.get("gender"))
+    write_js(dp, "emerald", "dex", dex)
+    fp = DATA / "frlg" / "dex.js"
+    write_js(fp, "frlg", "dex", _fix_text(load_js(fp, "dex")))
+    print("emerald: data fixes applied,", len(ms), "markers")
+
+
 def finalize_emerald():
     p = DATA / "emerald" / "map.js"
     if not p.exists():
@@ -232,9 +635,35 @@ def finalize_emerald():
     data = load_js(p, "map")
     tile_layers("emerald", data["layers"])
     write_js(p, "emerald", "map", data)
+    fix_emerald_data()
     print("emerald: map.js updated", len(data["markers"]), "markers")
 
 
+def refix_frlg_map_js():
+    """Apply fix_frlg_trainers to the existing frlg/map.js without re-cutting tiles."""
+    p = DATA / "frlg" / "map.js"
+    data = load_js(p, "map")
+    dex = load_js(DATA / "frlg" / "dex.js", "dex")
+    sp_by_norm = {norm(x["name"]): x["name"] for x in dex["species"]}
+    mv_by_norm = {norm(x): x for x in dex["moves"]}
+    fix_frlg_trainers(data, lambda n: sp_by_norm.get(norm(n), n), lambda n: mv_by_norm.get(norm(n), n), dex.get("tms"))
+    apply_avail_hints(data, "frlg")
+    data["meta"]["totalMarkers"] = len(data["markers"])
+    write_js(p, "frlg", "map", data)
+
+
 if __name__ == "__main__":
+    if "--avail-hints-frlg" in sys.argv:
+        _p = DATA / "frlg" / "map.js"
+        _d = load_js(_p, "map")
+        apply_avail_hints(_d, "frlg")
+        write_js(_p, "frlg", "map", _d)
+        sys.exit()
+    if "--fix-emerald" in sys.argv:
+        fix_emerald_data()
+        sys.exit()
+    if "--fix-frlg-trainers" in sys.argv:
+        refix_frlg_map_js()
+        sys.exit()
     finalize_frlg()
     finalize_emerald()
