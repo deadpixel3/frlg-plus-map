@@ -262,7 +262,8 @@
   PX.teamTabsHtml = (m) => {
     const tabs = [{ label: m.label || "Team", party: m.party, double: m.double }].concat(m.variants || []).concat(m.rematches || []);
     if (tabs.length < 2) return PX.partyHtml(m.party);
-    const pane = (t) => `${t.double ? '<div class="pill warn">Double Battle</div>' : ""}${PX.partyHtml(t.party)}`;
+    const pane = (t) =>
+      `${t.note ? `<div class="tab-note">${PX.esc(t.note)}</div>` : ""}${t.double ? '<div class="pill warn">Double Battle</div>' : ""}${PX.partyHtml(t.party)}`;
     const tabSet = (list, cls = "") =>
       `<div class="team-tabs ${cls}"><div class="tabs">${list
         .map((t, i) => `<button class="tab ${i === 0 ? "active" : ""}" data-i="${i}">${PX.esc(t.label || "Team")}</button>`)

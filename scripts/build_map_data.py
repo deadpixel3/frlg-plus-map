@@ -464,7 +464,8 @@ def parse_party_file(path):
     txt = path.read_text(errors="ignore")
     parties = {}
     # Match: static const struct TrainerMon... sParty_Name[] = { ... };
-    pattern = re.compile(r'static const struct\s+\w+\s+(sParty_\w+)\[\]\s*=\s*\{(.*?)\n\};', re.S)
+    # (one-line dummy parties end in "};" without a newline, so don't require "\n};" or the next party is swallowed)
+    pattern = re.compile(r'static const struct\s+\w+\s+(sParty_\w+)\[\]\s*=\s*\{(.*?)\};', re.S)
     for m in pattern.finditer(txt):
         sym, body = m.group(1), m.group(2)
         mons = []

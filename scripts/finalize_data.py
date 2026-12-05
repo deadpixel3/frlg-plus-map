@@ -453,7 +453,76 @@ def fix_frlg_trainers(data, fix_sp, fix_mv, dex_tms=None):
             t = re.sub(pat, rep, t)
         t = t.replace("Champion Terry", "Champion (Rival)")
         m["title"] = t
+    # 7. Vs Seeker rematch teams as tabs on each trainer marker
+    add_vs_seeker_rematches(B, trainers, markers, clean)
     print("frlg: trainer/boss markers fixed,", len(markers), "markers")
+
+
+# When each Vs Seeker rematch slot opens (TryGetRematchTrainerIdGivenGameState in src/vs_seeker.c)
+VS_SEEKER_GATES = {
+    1: "after getting the Vs Seeker (Vermilion City Pokémon Center)",
+    2: "after reaching Celadon City",
+    3: "after reaching Fuchsia City",
+    4: "after entering the Hall of Fame",
+    5: "after restoring the Network Machine on One Island",
+}
+
+
+def add_vs_seeker_rematches(B, trainers, markers, clean):
+    """Attach the Vs Seeker rematch parties (sRematches in src/vs_seeker.c) to trainer markers.
+    Slot k opens at VS_SEEKER_GATES[k]; a SKIP slot keeps the previous team. Idempotent."""
+    src = (B.REPO / "src/vs_seeker.c").read_text()
+    body = src[src.index("sRematches[] = {") + len("sRematches[] = {"):]
+    body = body[:body.index("};")]
+    entries = re.findall(r"\{\s*\{([^}]*)\},\s*MAP\((\w+)\)\s*\}", body)
+    map_names = {}
+    for mj in (B.REPO / "data" / "maps").glob("*/map.json"):
+        j = json.loads(mj.read_text())
+        map_names[j["id"]] = j["name"]
+
+    def title_of(t):
+        s = f"{t['class']} {t['name']}".strip()
+        for pat, rep in CLASS_FIXES:
+            s = re.sub(pat, rep, s)
+        return s
+
+    def plain(m):
+        return re.sub(r"^Inside .*?: ", "", m["title"])
+
+    done = 0
+    for ids, mp in entries:
+        ids = [x.strip() for x in ids.split(",") if x.strip()]
+        base = trainers.get(ids[0])
+        if not base:
+            continue
+        title = title_of(base)
+        tm = [m for m in markers if m["category"] == "trainer" and plain(m) == title]
+        # sRematches has a few wrong maps (Route 21 North vs South): fall back to the title alone
+        cands = [m for m in tm if m["id"].split(":")[1] == map_names.get("MAP_" + mp)] or tm
+        if not cands:
+            print("vs seeker: no marker for", ids[0])
+            continue
+        tabs, prev = [], ids[0]
+        for k, tid in enumerate(ids[1:], 1):
+            if tid == "SKIP" or tid == prev or tid not in trainers:
+                continue
+            prev = tid
+            t = trainers[tid]
+            tabs.append({"label": f"Rematch {len(tabs) + 1}", "party": clean(t["party"]), "double": t["double"],
+                         "note": f"Vs Seeker rematch, available {VS_SEEKER_GATES[k]}."})
+        for m in cands:
+            if not m.get("party"):
+                m["party"] = clean(base["party"])
+            m["details"] = re.sub(r"\s*Rematchable with the Vs Seeker.*$", "", m.get("details", ""))
+            if tabs:
+                m["label"] = "First battle"
+                m["rematches"] = tabs
+                m["details"] += f" Rematchable with the Vs Seeker: {len(tabs)} stronger team{'s' if len(tabs) > 1 else ''} (see the tabs)."
+            else:
+                m.pop("rematches", None)
+                m["details"] += " Rematchable with the Vs Seeker (same team)."
+            done += 1
+    print("frlg: vs seeker rematches on", done, "trainer markers")
 
 
 def relayout_frlg(data):
