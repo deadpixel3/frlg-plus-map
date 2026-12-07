@@ -1,11 +1,11 @@
 window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.GAME_DATA["emerald"] || {}; window.GAME_DATA["emerald"].guide = {
  "title": "Emerald Essence Walkthrough",
- "intro": "Emerald Essence is a Pokémon Emerald ROM hack that keeps the original story, Gyms and stats intact while making every Ruby, Sapphire and Emerald Pokémon obtainable in one cartridge. This guide follows the main story in order, with each chapter's areas, a level target for the next big fight, and catches that this hack's encounter tables actually offer before you need them. Tap an area to jump to it on the map, and check the tips for spots where Essence differs from vanilla Emerald.",
+ "intro": "Emerald Essence is a Pokémon Emerald ROM hack that keeps the original story, Gyms and stats intact while making every Ruby, Sapphire and Emerald Pokémon obtainable in one cartridge. Each chapter follows the story in the same order as Bulbapedia's Emerald walkthrough, with the areas, a level target for the next big fight and the catches this hack's encounter tables offer. Things that work differently in Essence are marked **Essence change**. Tap an area to jump to it on the map.",
  "chapters": [
   {
    "id": "e01",
    "title": "Littleroot Town & Route 101",
-   "summary": "Move into Littleroot, rescue Professor Birch and pick your first partner.",
+   "summary": "Move into Littleroot, meet your neighbour and save Professor Birch on Route 101.",
    "areas": [
     "MAP_LITTLEROOT_TOWN",
     "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F",
@@ -17,15 +17,16 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 5,
    "steps": [
-    "Set the clock in your bedroom, then head downstairs when Mom calls: Dad's Petalburg Gym is on TV, but you just miss him.",
-    "Visit the house next door to meet your neighbour (May or Brendan, depending on your character).",
-    "Walk north to **Route 101**, where Professor Birch is being chased by a wild Zigzagoon.",
-    "Grab a Poké Ball from his bag and choose **Treecko**, **Torchic** or **Mudkip**, then win the fight.",
-    "Return to the lab with Birch; he lets you keep the starter as thanks."
+    "You arrive in the back of the moving truck. Follow Mom inside, go upstairs and set the clock in your room.",
+    "Back downstairs, Mom calls you to the TV: it is showing Dad's Gym in Petalburg City. She suggests visiting your new neighbour, Professor Birch.",
+    "Visit the house next door: meet Birch's wife, then go upstairs and look at the item on the floor. Your neighbour (May or Brendan) walks in, introduces themselves and leaves to help Birch.",
+    "Head north toward **Route 101**, where Professor Birch is being chased by a wild Zigzagoon. Take a Poké Ball from his Bag (**Treecko**, **Torchic** or **Mudkip**) and drive the Zigzagoon off.",
+    "At the lab, Birch lets you keep the Pokémon and tells you to find your neighbour on **Route 103**. Mom heals your party at home whenever you need it."
    ],
    "tips": [
+    "You have no Poké Balls yet, so wild Pokémon can be battled but not caught.",
     "Route 101 only has Wurmple, Poochyena and Zigzagoon at levels 2-3, so this is the safest place to grind your first couple of levels.",
-    "Your rival will always end up with the starter that has a type advantage over yours."
+    "**Essence change:** you already wear the **Running Shoes** from the start (hold B to run)."
    ],
    "bosses": [],
    "recommended": [
@@ -49,7 +50,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
   {
    "id": "e02",
    "title": "Oldale Town & Route 103",
-   "summary": "Reach Oldale, beat your rival for the first time and receive the Pokédex.",
+   "summary": "Reach Oldale, beat your neighbour in the first rival battle and receive the Pokédex.",
    "areas": [
     "MAP_OLDALE_TOWN",
     "MAP_OLDALE_TOWN_POKEMON_CENTER_1F",
@@ -62,16 +63,16 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 5,
    "steps": [
-    "Walk north through Route 101 into **Oldale Town**; the Mart clerk hands you a free **Potion**.",
-    "Continue north to **Route 103** and find your rival studying wild Pokémon by the water.",
-    "Win the first rival battle against their level 5 starter.",
-    "Go back to Birch's lab in Littleroot to receive the **Pokédex**; your rival gives you a few **Poké Balls**.",
-    "Essence starts you with the **Running Shoes** already on (hold B to run); when Mom stops you outside after you get your starter, she is just surprised you already have them.",
-    "Return to Oldale and head west toward Route 102 now that the sketching man has moved."
+    "Go north through Route 101 into **Oldale Town**. The Poké Mart clerk walks you to the shop and gives you a free **Potion**.",
+    "The west exit to Route 102 is blocked by a man sketching footprints, so go north to **Route 103**.",
+    "Your neighbour challenges you to the first rival battle. Their Lv. 5 starter always has the type advantage over yours, so use Potions if needed.",
+    "Follow them back to Birch's lab: Birch gives you the **Pokédex** and your rival gives you five **Poké Balls**.",
+    "Outside, Mom tries to give you the Running Shoes; in Essence you already have them, so she is just surprised.",
+    "Back in Oldale the sketcher has moved, so head west onto Route 102."
    ],
    "tips": [
     "Wingull shows up on Route 103 grass (20%) and knows Water Gun from level 1, a handy early Water type.",
-    "Route 103's water is full of Tentacool and Wingull with rare Pelipper, and a Super Rod there later can hook Sharpedo, but you cannot surf yet.",
+    "Route 103's water is full of Tentacool and Wingull with rare Pelipper, but you cannot surf yet.",
     "Zigzagoon's Pickup ability collects free items while it sits in your party."
    ],
    "bosses": [
@@ -111,11 +112,11 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 9,
    "steps": [
-    "Battle the Youngsters, the Bug Catcher and the Lass on **Route 102** and comb the grass for new species.",
-    "Enter **Petalburg City** and visit the Gym to meet your dad, **Norman**.",
-    "Wally walks in; tag along to Route 102 and watch him catch a **Ralts** with a borrowed Pokémon.",
-    "Norman tells you to come back once you hold four Badges.",
-    "Stock up on Poké Balls at the Mart and head west out of town to Route 104."
+    "Cross **Route 102**, battling its trainers. Two Berry trees grow in the soft soil on the north side.",
+    "In **Petalburg City**, visit the Gym to meet your father, **Norman**.",
+    "**Wally** walks in and asks for help catching a Pokémon. Norman lends him a Zigzagoon and a Poké Ball; follow Wally to Route 102, where he catches a **Ralts**.",
+    "Back at the Gym, Norman tells you to challenge **Roxanne** in Rustboro first. He will only battle you once you have four Badges.",
+    "At the west edge of town a man in sunglasses stops you, sizes you up and leaves for Route 104. Follow him west."
    ],
    "tips": [
     "Ralts is only a 4% encounter on Route 102 but is well worth the hunt: Gardevoir is one of the strongest Pokémon you can raise.",
@@ -150,12 +151,11 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 9,
    "steps": [
-    "Walk up the beach on the south half of **Route 104**, past Mr. Briney's empty cottage.",
-    "Enter **Petalburg Woods**, pick up the **Great Ball**, and look for the Devon researcher.",
-    "A **Team Aqua Grunt** with a level 9 Poochyena tries to rob him; beat the Grunt.",
-    "Take the **Miracle Seed** from the girl in the woods and exit north.",
-    "On the north half of Route 104, collect **TM09 Bullet Seed** and visit the **Pretty Petal Flower Shop** for the **Wailmer Pail**.",
-    "Cross the bridge north to Rustboro City."
+    "Walk north along the beach of south **Route 104**, past Mr. Briney's cottage, into **Petalburg Woods**.",
+    "Deep in the woods you meet a Devon researcher looking for Shroomish, and a **Team Aqua Grunt** ambushes him. Beat the Grunt (level 9 Poochyena); the researcher gives you a **Great Ball** and runs off to Rustboro.",
+    "A girl in the woods gives you a **Miracle Seed**. Exit north onto north Route 104.",
+    "In the **Pretty Petal Flower Shop**, the middle sister gives you the **Wailmer Pail** and the youngest sister hands out a Berry every day.",
+    "Get **TM09 Bullet Seed** on north Route 104, then cross the bridge north to Rustboro City."
    ],
    "tips": [
     "Shroomish (15% in the woods) knows Absorb from level 1 and makes Roxanne trivial.",
@@ -181,22 +181,25 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
   {
    "id": "e05",
    "title": "Rustboro City & Roxanne",
-   "summary": "Explore Rustboro and earn the Stone Badge from Roxanne.",
+   "summary": "Get HM01 Cut, meet Scott and earn the Stone Badge from Roxanne.",
    "areas": [
     "MAP_RUSTBORO_CITY",
     "MAP_RUSTBORO_CITY_GYM",
     "MAP_RUSTBORO_CITY_POKEMON_SCHOOL",
+    "MAP_RUSTBORO_CITY_CUTTERS_HOUSE",
     "MAP_RUSTBORO_CITY_POKEMON_CENTER_1F",
     "MAP_RUSTBORO_CITY_MART",
     "MAP_RUSTBORO_CITY_FLAT2_2F"
    ],
    "levelCap": 15,
    "steps": [
-    "Heal up and visit the **Pokémon School**, where the teacher gives you a **Quick Claw**.",
-    "Grab the **Premier Ball** from the girl on 2F of the apartment building (the Devon employee in town gives you a **Great Ball** later, once you recover the Devon Goods).",
-    "Clear the Gym trainers (Youngster Josh, Youngster Tommy and Hiker Marc, all Geodude users) for experience before the leader.",
+    "Visit the **Cutter's House** next to the Pokémon Center: he no longer needs **HM01 Cut** and gives it to you.",
+    "In the **Pokémon Trainer's School**, the teacher gives you a **Quick Claw**. The man in sunglasses is here too: he introduces himself as **Scott** and tells you to teach a Pokémon Cut.",
+    "Pick up the **Premier Ball** from the girl on 2F of the apartment building.",
+    "In the Gym, the trainers (Youngster Josh, Youngster Tommy and Hiker Marc, all Geodude users) are optional experience before the leader.",
     "Challenge **Leader Roxanne**: two level 12 Geodude and a level 15 Nosepass that uses Rock Tomb.",
-    "Collect the **Stone Badge** and **TM39 Rock Tomb**."
+    "Win the **Stone Badge** (Cut works outside battle) and **TM39 Rock Tomb**.",
+    "As you leave, a Team Aqua Grunt runs out of Devon Corp. with stolen goods; the researcher loses him at the east exit to Route 116."
    ],
    "tips": [
     "Water and Grass moves dominate this fight; Fighting moves also work well on Geodude.",
@@ -229,13 +232,14 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "unlocks": [
     "Stone Badge",
-    "TM39 Rock Tomb"
+    "TM39 Rock Tomb",
+    "HM01 Cut"
    ]
   },
   {
    "id": "e06",
    "title": "Route 116, Rusturf Tunnel & the Devon Goods",
-   "summary": "Chase Team Aqua into Rusturf Tunnel, return the stolen Devon Goods and battle your rival.",
+   "summary": "Chase Team Aqua into Rusturf Tunnel, return the Devon Goods and get the PokéNav from Mr. Stone.",
    "areas": [
     "MAP_ROUTE116",
     "MAP_ROUTE116_TUNNELERS_REST_HOUSE",
@@ -243,23 +247,21 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "MAP_RUSTBORO_CITY",
     "MAP_RUSTBORO_CITY_DEVON_CORP_1F",
     "MAP_RUSTBORO_CITY_DEVON_CORP_2F",
-    "MAP_RUSTBORO_CITY_DEVON_CORP_3F",
-    "MAP_RUSTBORO_CITY_CUTTERS_HOUSE"
+    "MAP_RUSTBORO_CITY_DEVON_CORP_3F"
    ],
    "levelCap": 15,
    "steps": [
-    "Leaving the Gym, you see a Team Aqua Grunt flee with Devon's parcel; follow him east along **Route 116**.",
-    "Inside **Rusturf Tunnel**, beat the Grunt (level 11 Poochyena) to recover the **Devon Goods** and save Mr. Briney's Wingull, Peeko.",
-    "Return the goods at **Devon Corp.**; on 3F Mr. Stone gives you the **PokéNav**, a **Letter** for Steven, and asks you to deliver the parcel to Slateport.",
-    "As you head out, your rival challenges you in Rustboro with a level 13 partner (Wingull, Lotad, or Torkoal/Slugma depending on your starter) and their level 15 starter.",
-    "Visit the **Cutter's House** for **HM01 Cut**.",
-    "Go back to Mr. Briney's cottage on Route 104 to set sail."
+    "Follow the thief east along **Route 116**. At the **Rusturf Tunnel** entrance, Mr. Briney tells you the Grunt also took his Wingull, **Peeko**.",
+    "Inside the tunnel, beat the Grunt (level 11 Poochyena). He gives back the **Devon Goods** and runs, and Mr. Briney takes Peeko home to his cottage.",
+    "In Rustboro, the Devon researcher gives you a **Great Ball** and takes you to **Devon Corp. 3F**. The president, **Mr. Stone**, gives you the **PokéNav** and asks you to deliver a **Letter** to Steven in Dewford Town and the Devon Goods to Captain Stern in Slateport.",
+    "As you leave the building, a Devon scientist adds Match Call to your PokéNav.",
+    "Your rival is waiting outside the Poké Mart and offers an optional battle: a level 13 partner (Wingull, Lotad, or Torkoal/Slugma depending on your starter) and their level 15 starter.",
+    "Go back to **Mr. Briney's cottage** on Route 104: he offers to sail you to Dewford."
    ],
    "tips": [
     "Route 116 holds Abra (10%), Nincada (20%), Whismur and a rare Skitty (2%).",
     "Evolve Nincada at 20 with an empty party slot to also get Shedinja (no spare Poké Ball needed in this generation).",
-    "Rusturf Tunnel is nothing but Whismur, which becomes the bulky Exploud.",
-    "After you deliver the Letter to Steven in Dewford, come back to Devon 3F and Mr. Stone gives you an **Exp. Share**."
+    "Rusturf Tunnel is nothing but Whismur, which becomes the bulky Exploud."
    ],
    "bosses": [
     {
@@ -282,40 +284,91 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     }
    ],
    "unlocks": [
-    "PokéNav",
-    "HM01 Cut"
+    "PokéNav"
    ]
   },
   {
    "id": "e07",
-   "title": "Dewford Town & Granite Cave",
-   "summary": "Sail to Dewford, get the Old Rod and Flash, and deliver Devon's letter to Steven.",
+   "title": "Dewford Town & Brawly",
+   "summary": "Sail to Dewford, get the Old Rod and win the Knuckle Badge in the dark Dewford Gym.",
    "areas": [
     "MAP_ROUTE104_MR_BRINEYS_HOUSE",
+    "MAP_ROUTE105",
+    "MAP_ROUTE106",
     "MAP_DEWFORD_TOWN",
     "MAP_DEWFORD_TOWN_POKEMON_CENTER_1F",
-    "MAP_DEWFORD_TOWN_HALL",
     "MAP_DEWFORD_TOWN_HOUSE1",
     "MAP_DEWFORD_TOWN_HOUSE2",
-    "MAP_GRANITE_CAVE_1F",
-    "MAP_GRANITE_CAVE_B1F",
-    "MAP_GRANITE_CAVE_B2F",
-    "MAP_GRANITE_CAVE_STEVENS_ROOM"
+    "MAP_DEWFORD_TOWN_GYM"
    ],
    "levelCap": 19,
    "steps": [
-    "Talk to **Mr. Briney** in his cottage; he ferries you to Dewford Town.",
-    "Chat with the fisherman by the dock for the **Old Rod**.",
-    "Pick up the **Silk Scarf** from a house and **TM36 Sludge Bomb** in the Town Hall.",
-    "Walk north to **Granite Cave**; the Hiker at the entrance gives you **HM05 Flash**.",
-    "Work through the cave to the back room and deliver the Letter to **Steven**, who rewards you with **TM47 Steel Wing**.",
-    "Head back to Dewford for the Gym."
+    "Talk to **Mr. Briney** in his cottage and he sails you to Dewford Town. On the way Dad calls you on the PokéNav.",
+    "In **Dewford Town**, talk to the fisherman outside the Gym and answer his question to get the **Old Rod**.",
+    "In the house by the pier you get a **Silk Scarf**.",
+    "Dewford Hall, north of the Pokémon Center, is where the town's trendy phrase spreads; the boy outside lets you change it.",
+    "The Gym is dark and lights up a little more for every trainer you beat.",
+    "Face **Leader Brawly**: level 16 Machop and Meditite, then a level 19 Makuhita; all three can use Bulk Up.",
+    "Win the **Knuckle Badge** (Pokémon up to Lv. 30 obey you, Flash works outside battle) and **TM08 Bulk Up**."
    ],
    "tips": [
-    "Flash only works outside battle after the Knuckle Badge, but the route to Steven is walkable in the dark.",
+    "Flying moves (Taillow, Wingull) and Psychic moves (Ralts) hit all three of Brawly's Pokémon super effectively.",
+    "Machop and Makuhita have Guts, which raises their Attack when they have a status condition, so poisoning or burning them backfires.",
+    "Meditite sets up Reflect and Light Screen and carries Focus Punch: hit it every turn so the punch fails. It is part Psychic, so Ghost moves hit it super effectively."
+   ],
+   "bosses": [
+    {
+     "map": "MAP_DEWFORD_TOWN_GYM",
+     "name": "Brawly"
+    }
+   ],
+   "recommended": [
+    {
+     "species": "Taillow",
+     "why": "Wing Attack at 13 is super effective on all three of Brawly's Pokémon; Route 104."
+    },
+    {
+     "species": "Wingull",
+     "why": "Wing Attack at 13 plus Water Gun; Routes 103/104."
+    },
+    {
+     "species": "Ralts",
+     "why": "Confusion hits Machop and Makuhita hard; Route 102."
+    }
+   ],
+   "unlocks": [
+    "Old Rod",
+    "Knuckle Badge",
+    "TM08 Bulk Up",
+    "Flash outside battle"
+   ]
+  },
+  {
+   "id": "e08",
+   "title": "Route 106 & Granite Cave",
+   "summary": "Explore Granite Cave, get HM05 Flash from the Hiker and deliver Devon's Letter to Steven.",
+   "areas": [
+    "MAP_ROUTE106",
+    "MAP_GRANITE_CAVE_1F",
+    "MAP_GRANITE_CAVE_B1F",
+    "MAP_GRANITE_CAVE_B2F",
+    "MAP_GRANITE_CAVE_STEVENS_ROOM",
+    "MAP_RUSTBORO_CITY_DEVON_CORP_3F"
+   ],
+   "levelCap": 19,
+   "steps": [
+    "Walk west from Dewford onto the beach of **Route 106** and battle the trainers there; the water needs Surf later.",
+    "Enter **Granite Cave**. A Hiker near the entrance gives you **HM05 Flash**, and with the Knuckle Badge you can use it to light the lower floors.",
+    "Pick up the **Escape Rope** to the west, then climb down to B1F and grab the **Poké Ball** in the dead-end tunnel to the south.",
+    "Go down to B2F; a hidden **Everstone** is in the rock on the central upper platform. Then climb back through B1F to the north side of 1F.",
+    "Follow the tunnel west, then south to the back chamber, where **Steven** is studying rare stones. Give him the Letter and he gives you **TM47 Steel Wing**.",
+    "Back in Dewford, tell Mr. Briney the Letter is delivered: he sails you on toward Slateport.",
+    "Optional: Mr. Stone now gives you an **Exp. Share** at Devon Corp. 3F in Rustboro for delivering the Letter."
+   ],
+   "tips": [
     "Sableye and Mawile both appear on B1F and B2F; Aron is the most common catch at 40%.",
     "Makuhita is 50% of the 1F table and becomes Hariyama at 24, a great answer to Norman.",
-    "Return with Rock Smash to find Nosepass in B2F's breakable rocks."
+    "Some B2F items and the Nosepass hiding in its breakable rocks need the Mach Bike and Rock Smash from later chapters."
    ],
    "bosses": [],
    "recommended": [
@@ -333,59 +386,8 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     }
    ],
    "unlocks": [
-    "Old Rod",
-    "HM05 Flash"
-   ]
-  },
-  {
-   "id": "e08",
-   "title": "Dewford Gym: Brawly",
-   "summary": "Navigate the dark Dewford Gym and defeat Brawly for the Knuckle Badge.",
-   "areas": [
-    "MAP_DEWFORD_TOWN",
-    "MAP_DEWFORD_TOWN_GYM"
-   ],
-   "levelCap": 19,
-   "steps": [
-    "The Gym is pitch black and the light widens each time you beat a trainer; fight them all to see the path.",
-    "Face **Leader Brawly**: level 16 Machop and Meditite, then a level 19 Makuhita; all three can use Bulk Up.",
-    "Take the **Knuckle Badge** and **TM08 Bulk Up**.",
-    "Flash can now be used outside battle, so Granite Cave's dark rooms are easy to revisit.",
-    "Ask Mr. Briney to take you onward to Route 109 and Slateport."
-   ],
-   "tips": [
-    "Makuhita may have Thick Fat, which halves Fire and Ice damage; Flying or Psychic attacks are safer.",
-    "Meditite carries Focus Punch: attack it the turn it tightens its focus, or switch to a Ghost.",
-    "Meditite is part Psychic, so Ghost moves hit it super effectively while Psychic moves do not."
-   ],
-   "bosses": [
-    {
-     "map": "MAP_DEWFORD_TOWN_GYM",
-     "name": "Brawly"
-    }
-   ],
-   "recommended": [
-    {
-     "species": "Sableye",
-     "why": "Immune to Fighting moves and Night Shade does fixed damage; Granite Cave."
-    },
-    {
-     "species": "Taillow",
-     "why": "Wing Attack at 13 is super effective on all three of Brawly's Pokémon; Route 104."
-    },
-    {
-     "species": "Wingull",
-     "why": "Wing Attack at 13 plus Water Gun; Routes 103/104."
-    },
-    {
-     "species": "Ralts",
-     "why": "Confusion hits Machop and Makuhita hard; Route 102."
-    }
-   ],
-   "unlocks": [
-    "Knuckle Badge",
-    "TM08 Bulk Up",
-    "Flash outside battle"
+    "HM05 Flash",
+    "TM47 Steel Wing"
    ]
   },
   {
@@ -408,16 +410,15 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 20,
    "steps": [
-    "Mr. Briney drops you on **Route 109**; grab the **Soft Sand** on the beach.",
-    "Beat every trainer in the **Seashore House** to earn six **Soda Pop**.",
-    "In Slateport, visit **Stern's Shipyard**; Dock says Captain Stern went off somewhere, and you find him upstairs in the **Oceanic Museum**.",
-    "Pay the entry fee at the **Oceanic Museum**; a Grunt on 1F hands you **TM46 Thief**. Head upstairs.",
-    "Defeat the **Team Aqua Grunts** (Carvanha) on 2F and hand the parcel to Captain Stern while Archie makes his first appearance.",
-    "Visit the **Pokémon Fan Club** (Soothe Bell for a friendly lead) and the market for a **Powder Jar**.",
-    "Leave Slateport north toward Route 110."
+    "Mr. Briney drops you on **Route 109**. A girl on the beach gives you **Soft Sand**; beat the three trainers in the **Seashore House** and the owner gives you six **Soda Pop**.",
+    "In **Slateport City**, Team Aqua Grunts are lined up outside the Oceanic Museum. At **Stern's Shipyard**, Captain Stern is out and his assistant Dock asks you to take the goods to him at the museum.",
+    "Pay the ¥50 entry to the **Oceanic Museum**. On 1F, the Grunt you beat in Rusturf Tunnel begs forgiveness and gives you **TM46 Thief**.",
+    "On 2F, two Grunts (Carvanha) attack Captain Stern; beat them one after the other and hand over the Devon Goods. Aqua Leader **Archie** appears, warns you not to interfere and leaves.",
+    "Outside, Scott registers himself in your PokéNav.",
+    "Around town: the **Pokémon Fan Club** gives a **Soothe Bell** to a friendly lead Pokémon, a woman in the market gives you a **Powder Jar**, and the Name Rater and the Battle Tent are here too.",
+    "Buy a **Harbor Mail** at the Poké Mart if you want the Coin Case in Mauville, then head north onto Route 110."
    ],
    "tips": [
-    "Later, Captain Stern at the Harbor will trade you a DeepSeaTooth or a DeepSeaScale (your choice of one) for the Scanner from the Abandoned Ship; in Essence either item evolves Clamperl when used on it.",
     "Old Rod fishing here gives Magikarp and Tentacool; better water catches come with Surf and the Good Rod.",
     "Carvanha on the Grunts' teams have Rough Skin, so contact moves hurt your attacker."
    ],
@@ -440,7 +441,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
   {
    "id": "e10",
    "title": "Route 110 & Mauville City",
-   "summary": "Head up Route 110, battle your rival and Wally, and get a bike in Mauville.",
+   "summary": "Climb Route 110, battle your rival for the Itemfinder, get both bikes and battle Wally in Mauville.",
    "areas": [
     "MAP_ROUTE110",
     "MAP_ROUTE110_TRICK_HOUSE_ENTRANCE",
@@ -455,16 +456,16 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 20,
    "steps": [
-    "Battle up **Route 110**; the Cycling Road above needs a bike, so take the lower path.",
-    "Your rival waits on the route with three Pokémon: two at level 18 and their level 20 evolved starter as the last one.",
-    "In **Mauville City**, **Wally** challenges you outside the Gym with his level 16 Ralts.",
-    "Visit **Rydel's Bike Shop**: in Essence Rydel gives you both the **Mach Bike** and the **Acro Bike**.",
-    "Get **HM06 Rock Smash** from the man in the house near the Mart.",
-    "If you want to play the Game Corner, trade a **Harbor Mail** (sold at the Slateport Mart) to the woman in the house next to the Mart for the **Coin Case**."
+    "Walk north on the lower path of **Route 110** (Cycling Road above needs a Bike). If you never registered Professor Birch, he meets you here and registers himself.",
+    "At the **Trick House** near the Route 103 junction, find the hidden Trick Master to start the first puzzle; later puzzles open as you earn Badges.",
+    "Pass under Cycling Road and keep going north: your rival battles you (two Pokémon at level 18 and their starter's evolution at 20) and then gives you the **Itemfinder**.",
+    "In **Mauville City**, visit **Rydel's Cycles**. **Essence change:** Rydel gives you both the **Mach Bike** and the **Acro Bike**.",
+    "The man in the house near the Poké Mart gives you **HM06 Rock Smash**.",
+    "Outside the Gym, **Wally** wants to prove himself to his uncle and battles you with a level 16 Ralts. Afterwards Scott comes by, and Wally calls you once he gets a PokéNav.",
+    "Optional: trade a **Harbor Mail** to the girl in the house next to the Poké Mart for the **Coin Case** to play in the Game Corner."
    ],
    "tips": [
     "Route 110 has both Plusle (7%) and Minun (10%) plus Electrike (30%), Gulpin and Oddish.",
-    "The Trick House on Route 110 hands out prizes for each puzzle you finish as you gain HMs.",
     "The rival's team changes with your starter; the version in this data has a Slugma, Wingull and Grovyle."
    ],
    "bosses": [
@@ -508,11 +509,10 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 24,
    "steps": [
-    "Routes 111 and 112 are blocked just north of Mauville by boulders that need Rock Smash in the field, which only works after this Gym, so build your team from earlier routes (see recommendations).",
-    "Inside the Gym, step on switches to toggle the electric barriers and reach the trainers.",
+    "Inside the Gym, step on the lightning-bolt switches to turn the electric barriers on and off; the southwest switch opens the way to Wattson.",
     "Challenge **Leader Wattson**: Voltorb, Electrike, Magneton and a level 24 Manectric.",
-    "Earn the **Dynamo Badge** and **TM34 Shock Wave**; Rock Smash now works in the field.",
-    "Wattson's **Basement Key** for New Mauville comes later: after you beat Norman he waits outside the Mauville Gym and hands it over (Surf needed to reach New Mauville)."
+    "Earn the **Dynamo Badge** (Rock Smash works outside battle) and **TM34 Shock Wave**.",
+    "With Rock Smash you can now break the rocks north of Mauville on **Route 111**, and with a bike you can ride Seaside Cycling Road on Route 110."
    ],
    "tips": [
     "Voltorb knows Selfdestruct, and Ground types are not immune to it; a Rock type like Geodude takes only half damage from it.",
@@ -554,20 +554,21 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "MAP_VERDANTURF_TOWN_WANDAS_HOUSE",
     "MAP_VERDANTURF_TOWN_FRIENDSHIP_RATERS_HOUSE",
     "MAP_VERDANTURF_TOWN_BATTLE_TENT_LOBBY",
-    "MAP_RUSTURF_TUNNEL"
+    "MAP_RUSTURF_TUNNEL",
+    "MAP_ROUTE116"
    ],
    "levelCap": 24,
    "steps": [
-    "Head west from Mauville along **Route 117**, home of the **Pokémon Day Care**.",
-    "Rest in **Verdanturf Town** and drop by Wanda's house.",
-    "Enter **Rusturf Tunnel** from the east and use **Rock Smash** on the boulder blocking the tunnel.",
-    "Wanda and her boyfriend reunite, connecting Verdanturf to Rustboro, and you receive **HM04 Strength**.",
-    "Return to Mauville and go north to Route 111."
+    "West of Mauville on **Route 117** is the **Pokémon Day Care**: leave two compatible Pokémon there to find Eggs.",
+    "In **Verdanturf Town**, Scott waits in the Battle Tent lobby. Wally is staying at Wanda's house, where her mother tells you Wanda's boyfriend is digging Rusturf Tunnel.",
+    "Enter **Rusturf Tunnel** from Verdanturf and smash the rocks to the northwest: Wanda and her boyfriend are reunited and he gives you **HM04 Strength**.",
+    "Leave by the middle exit to reach a new part of Route 116 with an **HP Up** and a hidden **BlackGlasses**; a Devon employee there gives you a **Repeat Ball**.",
+    "Return to Mauville and go north onto Route 111."
    ],
    "tips": [
     "Route 117 has Roselia (20%), Oddish, Marill and both Volbeat and Illumise.",
     "Leave a pair at the Day Care to start breeding egg moves early.",
-    "The Battle Tent here is optional, but the lobby gives away TM45 Attract."
+    "The Verdanturf Battle Tent lobby gives away TM45 Attract."
    ],
    "bosses": [],
    "recommended": [
@@ -591,7 +592,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
   {
    "id": "e13",
    "title": "Routes 111 & 112 and Fiery Path",
-   "summary": "Clear the Winstrate family, slip past Team Magma's cable car blockade and cross the Fiery Path.",
+   "summary": "Beat the Winstrate family, find the cable car blocked by Team Magma and cross the Fiery Path.",
    "areas": [
     "MAP_ROUTE111",
     "MAP_ROUTE111_WINSTRATE_FAMILYS_HOUSE",
@@ -602,12 +603,12 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 25,
    "steps": [
-    "Smash the rocks on south **Route 111** and take on the **Winstrate family**: four battles in a row with no healing.",
-    "Win all four for the **Macho Brace**.",
-    "The desert is blocked by a sandstorm for now, so go west to **Route 112**.",
-    "Team Magma blocks the cable car, so enter the **Fiery Path** instead.",
-    "Cross the Fiery Path north (the Fire Stone and TM06 Toxic inside need Strength) and exit onto north Route 111.",
-    "Get **TM43 Secret Power** from the man near the **Old Lady's Rest Stop**, rest there and continue north to Route 113."
+    "Break the rocks north of Mauville and walk up **Route 111**. The **Winstrate family** challenges you to four battles in a row with no healing; win them all and Victoria gives you the **Macho Brace**.",
+    "Gabby and Ty stop you on the road for a Double Battle and an interview.",
+    "The desert is blocked by a sandstorm, so go west onto **Route 112**. Team Magma Grunts block the cable car station.",
+    "Go through the **Fiery Path**. The side tunnels with the **Fire Stone** and **TM06 Toxic** are blocked by boulders that need Strength outside battle (Heat Badge).",
+    "Come out on north Route 112 and go east onto north **Route 111**. The old lady's rest stop heals your party, and a boy staring at a tree gives you **TM43 Secret Power**.",
+    "Continue north to Route 113."
    ],
    "tips": [
     "Fiery Path has Torkoal at a generous 18%, plus Grimer (7%), Koffing, Machop and Numel.",
@@ -651,19 +652,19 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 25,
    "steps": [
-    "Pick up the **Soot Sack** at the Glass Workshop on **Route 113** and fill it with ash from the grass for flutes later.",
-    "In **Fallarbor Town**, learn that Professor Cozmo went to Meteor Falls; the Move Relearner lives here too.",
-    "On **Route 114**, get **TM05 Roar** from a man on the route and **TM28 Dig** from the Fossil Maniac's little brother in their house.",
-    "Meet **Lanette**, the PC storage designer, in her house.",
-    "Enter **Meteor Falls**; Team Magma takes the meteorite from Cozmo and Team Aqua arrives too late.",
-    "Grab the **Moon Stone** inside (TM23 Iron Tail is on a ledge that needs Surf and Waterfall), then backtrack to Route 112: the cable car is now clear."
+    "On ash-covered **Route 113**, the Glass Workshop owner gives you a **Soot Sack**; walking through ashy grass fills it for glass items.",
+    "In **Fallarbor Town**, Lanette is using the Pokémon Center PC and invites you to her house on Route 114. Professor Cozmo is away at Meteor Falls.",
+    "The Move Tutor in the northwest house teaches forgotten moves. **Essence change:** he does it for free instead of for a Heart Scale.",
+    "On **Route 114**, a man gives you **TM05 Roar** and the Fossil Maniac's little brother gives you **TM28 Dig**. Lanette's house is across the bridge to the south.",
+    "Enter **Meteor Falls**: Team Magma Grunts have stolen Professor Cozmo's Meteorite, Archie arrives with Team Aqua, and both teams leave for Mt. Chimney.",
+    "Grab the **Moon Stone** on 1F, then go back to Route 112: the Grunts guarding the cable car are gone."
    ],
    "tips": [
-    "Hack change: Meteor Falls has both **Lunatone and Solrock** (15% each on 1F), so you no longer need to trade for one.",
-    "Hack change: Route 114 has both **Seviper and Zangoose** (10% each), plus Nuzleaf, Lombre and Swablu.",
+    "**Essence change:** Meteor Falls has both **Lunatone and Solrock** (15% each on 1F), so you no longer need to trade for one.",
+    "**Essence change:** Route 114 has both **Seviper and Zangoose** (10% each), plus Nuzleaf, Lombre and Swablu.",
     "Route 113 has a 5% Skarmory at level 16; it is excellent defensively for the whole game.",
     "Spinda is 60% of Route 113 grass and every one has a unique spot pattern.",
-    "Bagon lives deeper in Meteor Falls (B1F) but needs Surf and Waterfall to reach."
+    "TM23 Iron Tail, the rest of Meteor Falls and its Bagon need Surf and Waterfall."
    ],
    "bosses": [],
    "recommended": [
@@ -697,16 +698,16 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 25,
    "steps": [
-    "Take the cable car from Route 112 to the summit of **Mt. Chimney**.",
-    "Fight through the Team Magma Grunts as Team Aqua scuffles with them.",
+    "Ride the cable car from Route 112 to the top of **Mt. Chimney**, where Team Magma and Team Aqua are fighting all over the summit.",
+    "Slip past Archie's skirmish to the northwest and beat the two Magma Grunts guarding the path.",
     "Defeat **Magma Admin Tabitha** (Numel, Poochyena, Numel, Zubat; up to level 22).",
-    "Defeat **Magma Leader Maxie** (Mightyena, Zubat, level 25 Camerupt) and remove the meteorite from his machine.",
-    "Buy a **Lava Cookie** from the old lady if you like, then walk down **Jagged Pass** to Lavaridge Town."
+    "Defeat **Magma Leader Maxie** (Mightyena, Zubat, level 25 Camerupt) by the crater. Team Magma leaves, Archie thanks you, and you take the **Meteorite** from the machine.",
+    "Walk down **Jagged Pass** to Lavaridge Town; there is a **Burn Heal** by a tree and a hidden **Full Heal** and **Great Ball** on the way.",
+    "Optional: Professor Cozmo is back home in Fallarbor and trades **TM27 Return** for the Meteorite."
    ],
    "tips": [
-    "Jagged Pass has Spoink and Machop besides Numel; a Grunt waits on the way down.",
-    "Camerupt takes four times damage from Water moves.",
-    "Return to Jagged Pass after Mt. Pyre to find Team Magma's hideout."
+    "Jagged Pass has Spoink and Machop besides Numel.",
+    "Camerupt takes four times damage from Water moves."
    ],
    "bosses": [
     {
@@ -748,17 +749,18 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 29,
    "steps": [
-    "Talk to the old woman by the hot springs for a **Wynaut Egg** (keep a party slot free).",
-    "Grab the **Charcoal** at the Herb Shop.",
-    "Ride the steam vents in the Gym to reach each trainer and eventually the leader.",
+    "Keep a party slot free: the old woman by the hot sand baths gives you an **Egg** that hatches into **Wynaut**.",
+    "In the Herb Shop, the old man gives you **Charcoal**; the shop sells cheap but bitter herbal medicine.",
+    "Lavaridge Gym has two floors linked by puddles and geysers: stepping in water drops you to the basement and a geyser sends you back up.",
     "Beat **Leader Flannery**: Numel, Slugma, Camerupt and a level 29 Torkoal with Overheat.",
-    "Receive the **Heat Badge** and **TM50 Overheat**.",
-    "Outside, your rival hands you the **Go-Goggles** for the Route 111 desert."
+    "Win the **Heat Badge** (Pokémon up to Lv. 50 obey you, Strength works outside battle) and **TM50 Overheat**.",
+    "Outside, your rival gives you the **Go-Goggles** so you can cross the Route 111 desert.",
+    "Leave east over the ledges onto Route 112 and stop after the second jump for a **Nugget**."
    ],
    "tips": [
     "Every one of Flannery's Pokémon has Overheat and all four also carry Sunny Day, which weakens Water moves for five turns.",
     "Torkoal is very bulky physically (140 Defense) but has only 70 Sp. Def, so Water attacks, which are special in this generation, work best.",
-    "The Heat Badge lets you use Strength outside battle."
+    "With Strength you can now reach the Fire Stone and TM06 Toxic in the Fiery Path's side tunnels."
    ],
    "bosses": [
     {
@@ -798,15 +800,20 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "areas": [
     "MAP_PETALBURG_CITY",
     "MAP_PETALBURG_CITY_GYM",
-    "MAP_PETALBURG_CITY_WALLYS_HOUSE"
+    "MAP_PETALBURG_CITY_WALLYS_HOUSE",
+    "MAP_LITTLEROOT_TOWN",
+    "MAP_LITTLEROOT_TOWN_BRENDANS_HOUSE_1F",
+    "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F"
    ],
    "levelCap": 31,
    "steps": [
-    "Travel back to **Petalburg City** (Rusturf Tunnel now links Verdanturf and Rustboro).",
-    "Choose your path through the Gym rooms; each trainer focuses on a battle theme.",
+    "Travel back to **Petalburg City**: through Rusturf Tunnel to Rustboro, through Meteor Falls, or with Mr. Briney from Route 109.",
+    "Each Gym room has one trainer whose strategy is written on the door (Speed, Accuracy, Confusion, Defense, Recovery, Strength, One-Hit KO); beat at least three of them to reach Norman.",
     "Face **Leader Norman**: Spinda, Vigoroth, Linoone and a level 31 Slaking.",
-    "Take the **Balance Badge** and **TM42 Facade**.",
-    "Visit **Wally's house**; his father gives you **HM03 Surf**."
+    "Win the **Balance Badge** (Surf works outside battle) and **TM42 Facade**.",
+    "Wally's father rushes in and takes you next door, where he gives you **HM03 Surf** as thanks for helping Wally.",
+    "From now on trainers you met before ask for rematches through the PokéNav, and Mom gives you an **Amulet Coin** if you visit home.",
+    "Mr. Briney no longer ferries you; Surf across the sea yourself."
    ],
    "tips": [
     "Slaking has Truant and only acts every other turn; use the off turns to set up or heal.",
@@ -866,22 +873,27 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "MAP_ABANDONED_SHIP_ROOMS2_B1F",
     "MAP_ABANDONED_SHIP_ROOM_B1F",
     "MAP_ABANDONED_SHIP_CAPTAINS_OFFICE",
-    "MAP_RUSTBORO_CITY_DEVON_CORP_2F"
+    "MAP_RUSTBORO_CITY_DEVON_CORP_2F",
+    "MAP_DEWFORD_TOWN_HALL",
+    "MAP_MAUVILLE_CITY",
+    "MAP_ROUTE105",
+    "MAP_ROUTE107",
+    "MAP_ROUTE104"
    ],
    "levelCap": 31,
    "steps": [
+    "Surf to Dewford: a man who has just appeared in **Dewford Hall** gives you **TM36 Sludge Bomb**.",
     "Wear the **Go-Goggles** to cross the **Route 111 desert**; pick up **TM37 Sandstorm**.",
-    "When **Mirage Tower** appears in the sand, climb it with the Mach Bike and Rock Smash and choose the **Root Fossil** or **Claw Fossil**.",
-    "Take the fossil to **Devon Corp. 2F** in Rustboro to revive a level 20 **Lileep** or **Anorith**.",
-    "Surf on Route 110's water to **New Mauville** and open it with the Basement Key; turn off the generator, then tell Wattson for **TM24 Thunderbolt**.",
-    "Surf to the **Abandoned Ship** on Route 108 and explore the upper floors; the flooded hidden floor needs Dive later.",
-    "Return to Mauville and surf east onto Route 118 when you are ready to continue the story."
+    "When **Mirage Tower** appears in the sand, climb it with the Mach Bike and Rock Smash and take the **Root Fossil** or **Claw Fossil**; the tower then sinks with the other one.",
+    "Give the fossil to the scientist on **Devon Corp. 2F** in Rustboro, leave the room and come back for a level 20 **Lileep** or **Anorith**.",
+    "In Mauville, **Wattson** now waits outside and gives you the **Basement Key**. Surf east under the north end of Cycling Road on Route 110 to **New Mauville**, switch off the generator, and Wattson rewards you with **TM24 Thunderbolt**.",
+    "Surf to the **Abandoned Ship** on Route 108: the **Storage Key** from the Captain's Office opens a B1F cabin with **TM13 Ice Beam**. The flooded room needs Dive later.",
+    "Surf the sea routes and ponds for items now in reach, such as the **PP Up** on Route 104, a **Rare Candy** on Route 110 and an **HP Up** on Route 111. Surf east from Mauville onto Route 118 when you are ready to continue."
    ],
    "tips": [
     "The desert has Sandshrew, Trapinch (35% each), Baltoy and a rare Cacnea.",
     "New Mauville is full of Magnemite and Voltorb, and three of its item balls are Voltorb in disguise.",
-    "Mirage Tower crumbles after you take a fossil, so pick carefully.",
-    "The ship holds TM13 Ice Beam on B1F; TM18 Rain Dance and the Scanner are on the hidden floor."
+    "Mirage Tower crumbles after you take a fossil, so pick carefully."
    ],
    "bosses": [],
    "recommended": [
@@ -912,16 +924,18 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "MAP_ROUTE119",
     "MAP_ROUTE119_HOUSE",
     "MAP_ROUTE119_WEATHER_INSTITUTE_1F",
-    "MAP_ROUTE119_WEATHER_INSTITUTE_2F"
+    "MAP_ROUTE119_WEATHER_INSTITUTE_2F",
+    "MAP_ROUTE123",
+    "MAP_ROUTE123_BERRY_MASTERS_HOUSE"
    ],
    "levelCap": 31,
    "steps": [
-    "Surf across the river on **Route 118**; the fisherman by the shore gives you the **Good Rod**.",
-    "Steven pops by briefly, then head north into the tall grass of **Route 119**.",
-    "Collect the **Leaf Stone** and **Rare Candy** along the river.",
-    "Storm the **Weather Institute**, beat the Grunts and **Aqua Admin Shelly** (Carvanha and Mightyena, level 28).",
-    "The grateful staff give you a **Castform** (level 25).",
-    "Further north, your rival battles you on the bridge; win to receive **HM02 Fly**."
+    "Surf across the river on **Route 118**: the fisherman on the east bank gives you the **Good Rod**, and Gabby and Ty want another Double Battle.",
+    "As you leave the beach, **Steven** stops to see how you have grown as a Trainer.",
+    "Optional: east on **Route 123**, the Berry Master and his wife give out Berries every day, and a girl gives you **TM19 Giga Drain** if you have a Grass-type Pokémon.",
+    "Head north into the tall grass of **Route 119**; a **Leaf Stone** and a **Rare Candy** are on the route.",
+    "At the **Weather Institute**, rest in the 1F bed if you need to, beat the Grunts and **Aqua Admin Shelly** (Carvanha and Mightyena, level 28) on 2F. A researcher gives you a **Castform** (level 25).",
+    "Cross the bridge north: your rival battles you and gives you **HM02 Fly** (it works outside battle after the next Gym). Scott congratulates you on the way into Fortree."
    ],
    "tips": [
     "Tropius appears in Route 119's grass (9%), and Linoone is common here.",
@@ -982,15 +996,16 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 33,
    "steps": [
-    "Explore the treehouses of **Fortree City**; something invisible blocks the Gym door.",
-    "Pick up the **Lucky Egg** from the Pokémon Center and **TM10 Hidden Power** from a house.",
-    "Walk east onto **Route 120**; on the bridge Steven gives you the **Devon Scope** and reveals a Kecleon.",
-    "Use the scope on the Kecleon at the Gym entrance, then work through the revolving doors inside.",
+    "In **Fortree City**, something invisible blocks the Gym door.",
+    "The Pokémon Center gives you a **Lucky Egg**, and an old woman in a north house gives you **TM10 Hidden Power** if you guess the hand hiding her coin three times in a row.",
+    "Walk east onto **Route 120**. On the north bridge, **Steven** uses the **Devon Scope** to reveal a Kecleon; catch or defeat it and he lets you keep the scope.",
+    "Back in town, use the Devon Scope on the invisible Kecleon at the Gym door.",
+    "Spin the turnstiles to work up to the top of the Gym.",
     "Defeat **Leader Winona**: Swablu, Tropius, Pelipper, Skarmory and a level 33 Altaria.",
-    "Earn the **Feather Badge** and **TM40 Aerial Ace**; Fly now works outside battle."
+    "Earn the **Feather Badge** (Pokémon up to Lv. 70 obey you, Fly works outside battle) and **TM40 Aerial Ace**. Scott calls to congratulate you."
    ],
    "tips": [
-    "The Lucky Egg gift in the Fortree Pokémon Center is a big help for training late additions.",
+    "**Essence change:** the Lucky Egg gift in the Fortree Pokémon Center is not in vanilla Emerald, and it is a big help for training late additions.",
     "Altaria knows Earthquake and Dragon Dance, so do not rely only on Electric types for the last slot.",
     "Skarmory is Steel/Flying, so Electric and Fire moves are the best way through it."
    ],
@@ -1027,52 +1042,37 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
   },
   {
    "id": "e21",
-   "title": "Routes 120 & 121 and the Safari Zone",
-   "summary": "Cross the rainy Route 120 to Route 121, spot Team Aqua and visit the Safari Zone.",
+   "title": "Routes 120 & 121",
+   "summary": "Explore the rest of rainy Route 120 and spot Team Aqua heading for Mt. Pyre on Route 121.",
    "areas": [
     "MAP_ROUTE120",
-    "MAP_ROUTE121",
-    "MAP_ROUTE121_SAFARI_ZONE_ENTRANCE",
-    "MAP_SAFARI_ZONE_SOUTH",
-    "MAP_SAFARI_ZONE_SOUTHWEST",
-    "MAP_SAFARI_ZONE_NORTH",
-    "MAP_SAFARI_ZONE_NORTHWEST",
-    "MAP_SAFARI_ZONE_REST_HOUSE"
+    "MAP_SCORCHED_SLAB",
+    "MAP_ROUTE121"
    ],
    "levelCap": 33,
    "steps": [
-    "Head south along **Route 120**, using the Devon Scope on more hidden Kecleon if you want them.",
-    "Note the **Ancient Tomb** on this route; its puzzle needs Pokémon and HMs you get later (see the Sealed Chamber section).",
-    "On **Route 121**, a group of Aqua Grunts talks about Mt. Pyre and runs off.",
-    "Visit the **Safari Zone** (¥500 for 30 Safari Balls) and use Pokéblock feeders to lure rare species.",
-    "Use the Acro Bike for the northern area and the Mach Bike for the slope to the northwest; **TM22 SolarBeam** is in the northwest.",
-    "Continue east to Lilycove City."
+    "Explore the rest of **Route 120**: Gabby and Ty wait in the northeast corner, and a Beauty on the plateau near the south end gives you a rare Berry every day.",
+    "Surf into **Scorched Slab** in the north lake for **TM11 Sunny Day**.",
+    "The Devon Scope also reveals the other invisible Kecleon hiding on Routes 119 and 120.",
+    "The **Ancient Tomb** on the southwest plateau is sealed for now.",
+    "On **Route 121**, Team Aqua Grunts rush past on their way to Mt. Pyre. Keep going east to Lilycove City."
    ],
    "tips": [
     "Absol lives on Route 120 (8%) and hits very hard with Swords Dance and Slash.",
-    "Safari catches include Pikachu, Wobbuffet, Girafarig, Phanpy, Heracross, Pinsir, Natu, Doduo and Rhyhorn.",
-    "The Johto-themed Safari areas (northeast and southeast) are in the data but open only after the Hall of Fame."
+    "The Safari Zone on Route 121 only lets you in with a Pokéblock Case, which you get in Lilycove."
    ],
    "bosses": [],
    "recommended": [
     {
      "species": "Absol",
      "why": "Huge Attack and Dark typing for Tate & Liza and Phoebe later; Route 120."
-    },
-    {
-     "species": "Heracross",
-     "why": "Bug/Fighting powerhouse for Sidney and Norman rematches; Safari Zone North."
-    },
-    {
-     "species": "Phanpy",
-     "why": "Donphan is a reliable Ground type with Rapid Spin; Safari Zone North."
     }
    ]
   },
   {
    "id": "e22",
-   "title": "Lilycove City",
-   "summary": "Shop at the Department Store, battle your rival and prepare for Mt. Pyre.",
+   "title": "Lilycove City & the Safari Zone",
+   "summary": "Get the Pokéblock Case, shop at the Department Store, visit the Safari Zone and head for Mt. Pyre.",
    "areas": [
     "MAP_LILYCOVE_CITY",
     "MAP_LILYCOVE_CITY_DEPARTMENT_STORE_1F",
@@ -1089,20 +1089,29 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "MAP_LILYCOVE_CITY_COVE_LILY_MOTEL_1F",
     "MAP_LILYCOVE_CITY_MOVE_DELETERS_HOUSE",
     "MAP_LILYCOVE_CITY_HOUSE2",
-    "MAP_LILYCOVE_CITY_HARBOR"
+    "MAP_LILYCOVE_CITY_HARBOR",
+    "MAP_ROUTE121_SAFARI_ZONE_ENTRANCE",
+    "MAP_SAFARI_ZONE_SOUTH",
+    "MAP_SAFARI_ZONE_SOUTHWEST",
+    "MAP_SAFARI_ZONE_NORTH",
+    "MAP_SAFARI_ZONE_NORTHWEST",
+    "MAP_SAFARI_ZONE_REST_HOUSE"
    ],
    "levelCap": 34,
    "steps": [
-    "Your rival challenges you outside the **Department Store** with a four-Pokémon team led by a level 34 starter evolution.",
-    "Shop the Department Store floors for TMs, vitamins and battle items.",
-    "Pick up **TM44 Rest** from a house and meet the **Move Deleter**; in this hack HM moves can be overwritten normally, so it is optional.",
-    "Enter contests at the **Contest Hall** if you are interested; no pass is needed.",
-    "A Grunt blocks the cave on the east shore; that is Team Aqua's hideout for later.",
+    "In **Lilycove City**, talk to the Contest Hall receptionist for a **Pokéblock Case**.",
+    "Scott is napping on the upper floor of the **Cove Lily Motel**; talk to him while he is there.",
+    "Your rival waits outside the **Department Store** and offers an optional battle with a four-Pokémon team led by a level 34 starter evolution.",
+    "Shop the Department Store for TMs, vitamins and battle items. **Essence change:** the 4F TM shop also sells **TM35 Flamethrower** and **TM32 Double Team**.",
+    "Pick up **TM44 Rest** from a house and meet the **Move Deleter**; in this hack HM moves can be overwritten normally, so he is optional.",
+    "A Grunt and his Wailmer block the cave on the east shore and the sea beyond it.",
+    "With the Pokéblock Case, visit the **Safari Zone** on Route 121 (¥500 for 30 Safari Balls). The Acro Bike opens the northern area and the Mach Bike the northwest slope, where **TM22 SolarBeam** is.",
     "Surf south from Route 121 down **Route 122** to Mt. Pyre."
    ],
    "tips": [
-    "Super Rod fishing in Lilycove's bay can hook Staryu (15%) once you have the rod from Mossdeep.",
-    "The rival team in this data is Tropius, Slugma, Pelipper and Grovyle; it changes with your starter."
+    "The rival team in this data is Tropius, Slugma, Pelipper and Grovyle; it changes with your starter.",
+    "Safari catches include Pikachu, Wobbuffet, Girafarig, Phanpy, Heracross, Pinsir, Natu, Doduo and Rhyhorn.",
+    "The Johto-themed Safari areas (northeast and southeast) are in the data but open only after the Hall of Fame."
    ],
    "bosses": [
     {
@@ -1122,6 +1131,14 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     {
      "species": "Marill",
      "why": "Azumarill sinks Slugma and resists Fire; Routes 104/117."
+    },
+    {
+     "species": "Heracross",
+     "why": "Bug/Fighting powerhouse for Sidney and Norman rematches; Safari Zone North."
+    },
+    {
+     "species": "Phanpy",
+     "why": "Donphan is a reliable Ground type with Rapid Spin; Safari Zone North."
     }
    ]
   },
@@ -1142,11 +1159,11 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 32,
    "steps": [
-    "Surf to **Mt. Pyre** in the middle of Route 122; a woman on 1F gives you a **Cleanse Tag**.",
+    "Surf to **Mt. Pyre** in the middle of Route 122; an old woman on 1F gives you a **Cleanse Tag**.",
     "Climb the inside floors for items, including **TM30 Shadow Ball** on 6F.",
     "Walk the misty outside path (pick up **TM48 Skill Swap**) to the summit.",
     "Fight your way past four **Team Aqua Grunts** (Carvanha, Zubat, Wailmer; around level 30-32).",
-    "Archie takes the **Red Orb**; the elderly couple give you the **Magma Emblem** afterward."
+    "Archie takes the **Red Orb** from the altar and leaves. The old woman tells you Team Magma already took the Blue Orb, and gives you the **Magma Emblem** they left behind."
    ],
    "tips": [
     "Mt. Pyre's exterior has Vulpix (30%) and Meditite; pair Vulpix with the Fiery Path Fire Stone for Ninetales.",
@@ -1193,11 +1210,11 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 39,
    "steps": [
-    "Fly to Lavaridge and climb **Jagged Pass**; the Magma Emblem reveals a hidden entrance.",
-    "Work down through the hideout's many floors and Grunts (mostly level 28-29).",
-    "Grab the **Rare Candy** on 1F along the way.",
-    "On 4F, beat **Magma Admin Tabitha** (up to a level 33 Camerupt).",
-    "Defeat **Magma Leader Maxie** (Mightyena, Crobat and a level 39 Camerupt) as Groudon stirs and vanishes."
+    "Fly to Lavaridge and climb **Jagged Pass** with the Acro Bike (or ride the cable car and walk down). At the halfway point the Magma Emblem opens a hidden entrance in the cliff.",
+    "Inside, push the boulders with Strength and fight down through the Grunts.",
+    "Items on the way include a **Rare Candy**, **Full Restore**, **Max Elixir**, **PP Max**, **Nugget** and **Max Revive**.",
+    "On the lowest floor, beat **Magma Admin Tabitha** (up to a level 33 Camerupt).",
+    "Maxie raises the Blue Orb and wakes **Groudon**, which escapes. Then defeat **Magma Leader Maxie** (Mightyena, Crobat and a level 39 Camerupt)."
    ],
    "tips": [
     "Inside the hideout you can catch Torkoal (30%) and Graveler.",
@@ -1237,6 +1254,8 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "title": "Team Aqua Hideout",
    "summary": "Surf into Team Aqua's base in Lilycove, claim the Master Ball and face Matt.",
    "areas": [
+    "MAP_SLATEPORT_CITY",
+    "MAP_SLATEPORT_CITY_HARBOR",
     "MAP_LILYCOVE_CITY",
     "MAP_AQUA_HIDEOUT_1F",
     "MAP_AQUA_HIDEOUT_B1F",
@@ -1244,14 +1263,14 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 34,
    "steps": [
-    "First visit **Slateport Harbor**, where Archie steals Capt. Stern's submarine and taunts you about his Lilycove hideout; this clears the Grunts from the entrance. Then surf east from Lilycove's shore into the hideout.",
-    "Use the warp panels to navigate the base; some item balls on B1F are level 30 **Electrode** in disguise.",
-    "Find the **Master Ball** on B1F.",
-    "On B2F, beat **Aqua Admin Matt** (Mightyena and Golbat, level 34).",
-    "Matt reveals Archie has already sailed the stolen submarine to a cave under the sea; head for Mossdeep next."
+    "Fly to **Slateport**: outside the Harbor, Captain Stern is giving an interview when Archie steals his submarine and mentions his hideout in Lilycove.",
+    "Back in Lilycove, surf into Team Aqua's hideout on the east shore and use the warp panels to get around.",
+    "In Archie's room on B1F, two of the four items are level 30 **Electrode** in disguise; the others are a **Nugget** and the **Master Ball**.",
+    "At the submarine dock on B2F, beat **Aqua Admin Matt** (Mightyena and Golbat, level 34). The battle gives Archie time to escape in the submarine.",
+    "Leave the hideout: the Grunt and his Wailmer are gone, so the sea east of Lilycove is open."
    ],
    "tips": [
-    "Save the Master Ball for a roaming Latias/Latios or one of the post-game legendaries.",
+    "Save the Master Ball for a legendary Pokémon.",
     "Electrode knows Selfdestruct, so lead with a sturdy Pokémon."
    ],
    "bosses": [
@@ -1281,31 +1300,25 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    "summary": "Surf to Mossdeep, get the Super Rod and win the double battle against the twin leaders.",
    "areas": [
     "MAP_ROUTE124",
-    "MAP_ROUTE125",
     "MAP_MOSSDEEP_CITY",
     "MAP_MOSSDEEP_CITY_GYM",
     "MAP_MOSSDEEP_CITY_POKEMON_CENTER_1F",
     "MAP_MOSSDEEP_CITY_MART",
     "MAP_MOSSDEEP_CITY_HOUSE3",
-    "MAP_MOSSDEEP_CITY_STEVENS_HOUSE",
-    "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
-    "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM",
-    "MAP_SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM",
-    "MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM",
-    "MAP_SHOAL_CAVE_LOW_TIDE_ICE_ROOM"
+    "MAP_MOSSDEEP_CITY_STEVENS_HOUSE"
    ],
    "levelCap": 42,
    "steps": [
     "Surf east from Lilycove across **Route 124** to **Mossdeep City**.",
-    "Get the **Super Rod** from the fisherman's house and the **King's Rock** from a boy outside.",
-    "Optional: visit **Shoal Cave** on Route 125 at low tide for the **Shell Bell**, **Focus Band** and **TM07 Hail**.",
-    "Solve the Gym's spin-tile puzzle by stepping on switches to reroute the arrows.",
+    "The fisherman in the house overlooking the Gym gives you the **Super Rod**, and a boy in town gives you a **King's Rock**.",
+    "At the **Space Center**, Steven shows you a warning letter from Team Magma, and a Sailor gives you a **Sun Stone**.",
+    "In the Gym, step on the switches to turn the spinning obstacles and use the warp panels to reach the leaders.",
     "Win the double battle against **Leaders Tate & Liza**: Claydol, Xatu, Lunatone and Solrock (level 41-42).",
-    "Earn the **Mind Badge** and **TM04 Calm Mind**."
+    "Earn the **Mind Badge** (Dive works outside battle) and **TM04 Calm Mind**."
    ],
    "tips": [
     "Lunatone, Solrock and Claydol all have Levitate, so Earthquake will not touch them.",
-    "Shoal Cave has Spheal (about 50%) and a 10% Snorunt in the ice room.",
+    "Surf hits both of the twins' Pokémon at once, and three of the four are weak to Water.",
     "Super Rod on Routes 124 and 125 hooks Sharpedo (40%), a perfect Dark/Water attacker for this Gym."
    ],
    "bosses": [
@@ -1349,22 +1362,33 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "MAP_MOSSDEEP_CITY_STEVENS_HOUSE",
     "MAP_ROUTE124",
     "MAP_UNDERWATER_ROUTE124",
-    "MAP_ROUTE126",
-    "MAP_UNDERWATER_ROUTE126"
+    "MAP_ROUTE125",
+    "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
+    "MAP_SHOAL_CAVE_LOW_TIDE_INNER_ROOM",
+    "MAP_SHOAL_CAVE_LOW_TIDE_STAIRS_ROOM",
+    "MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM",
+    "MAP_SHOAL_CAVE_LOW_TIDE_ICE_ROOM",
+    "MAP_ROUTE108",
+    "MAP_ABANDONED_SHIP_ROOMS_B1F",
+    "MAP_ABANDONED_SHIP_HIDDEN_FLOOR_CORRIDORS",
+    "MAP_ABANDONED_SHIP_HIDDEN_FLOOR_ROOMS",
+    "MAP_SLATEPORT_CITY_HARBOR",
+    "MAP_ROUTE127"
    ],
    "levelCap": 44,
    "steps": [
-    "After the Gym, Team Magma storms the **Space Center** to steal rocket fuel.",
-    "Clear the Grunts on 1F (Mightyena, Numel, Baltoy, Zubat; level 26-32).",
-    "On 2F, team up with **Steven** for a double battle against Maxie and Tabitha.",
-    "Visit **Steven's house**, where he gives you **HM08 Dive**.",
-    "Dive into the dark water patches on Routes 124 and 126 to explore the seafloor.",
-    "Collect the **Sun Stone** from the Space Center scientist."
+    "After the Gym, Maxie and his Grunts march into the **Space Center** to steal the rocket fuel.",
+    "Beat the four Grunts on 1F, then three more back to back on 2F (Mightyena, Numel, Baltoy, Zubat; level 26-32).",
+    "Team up with **Steven** (Metang, Skarmory, Aggron) for a double battle against **Maxie** and **Tabitha**.",
+    "Visit **Steven's house**: he gives you **HM08 Dive**.",
+    "Optional: dive on Route 124 for underwater items, and dive through the flooded cabin of the **Abandoned Ship** to reach its hidden floor (**TM18 Rain Dance** and the **Scanner**). Captain Stern at Slateport Harbor trades a DeepSeaTooth or a DeepSeaScale for the Scanner; **Essence change:** either one evolves Clamperl when used on it.",
+    "Optional: **Shoal Cave** on Route 125 changes with the tide. An old man makes a **Shell Bell** from four Shoal Salts and four Shoal Shells, a Black Belt gives you a **Focus Band**, and the ice room holds **TM07 Hail**.",
+    "When you are ready, surf south from Mossdeep through **Route 127** to Route 128."
    ],
    "tips": [
     "In the Space Center double battle Maxie has Mightyena 42, Crobat 43 and Camerupt 44, and Tabitha has Camerupt 36, Mightyena 38 and Golbat 40.",
-    "Underwater on Routes 124 and 126 you can catch Clamperl (65%), Chinchou (30%) and a rare Relicanth (5%).",
-    "Relicanth is required for the Sealed Chamber post-game puzzle, so grab one now."
+    "Underwater on Route 124 you can catch Clamperl (65%), Chinchou (30%) and a rare Relicanth (5%).",
+    "Shoal Cave has Spheal (about 50%) and a 10% Snorunt in the ice room."
    ],
    "bosses": [],
    "recommended": [
@@ -1406,12 +1430,12 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 43,
    "steps": [
-    "Surf to **Route 128** and Dive into the trench where the Aqua submarine is moored.",
-    "Surface inside **Seafloor Cavern** and push boulders with **Strength** and break rocks with **Rock Smash**.",
-    "Defeat **Aqua Admin Shelly** (Sharpedo and Mightyena, level 37) in Room 3.",
-    "Reach the deepest chamber and battle **Aqua Leader Archie** (Mightyena, Crobat and a level 43 Sharpedo).",
-    "Kyogre awakens anyway and heavy rain spreads across Hoenn.",
-    "Pick up **TM26 Earthquake** in the final room before leaving."
+    "On **Route 128**, dive into the deep water and follow the trench to the cave; surface next to Captain Stern's stolen submarine inside **Seafloor Cavern**.",
+    "Clear the rooms with **Rock Smash** and **Strength**, and ride the currents with Surf.",
+    "Partway through, **Aqua Admin Shelly** (Sharpedo and Mightyena, level 37) battles you for payback.",
+    "In the deepest room, pick up **TM26 Earthquake** on the high ledge, then battle **Aqua Leader Archie** (Mightyena, Crobat and a level 43 Sharpedo).",
+    "The Red Orb wakes **Kyogre** anyway; it escapes and the weather turns wild. Maxie arrives, and the two leaders agree to set things right.",
+    "Back on the surface, Steven tells you the strange weather comes from Sootopolis City."
    ],
    "tips": [
     "Boulder puzzles can be reset by leaving and re-entering the room.",
@@ -1458,6 +1482,7 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
     "MAP_SOOTOPOLIS_CITY",
     "MAP_CAVE_OF_ORIGIN_ENTRANCE",
     "MAP_CAVE_OF_ORIGIN_1F",
+    "MAP_CAVE_OF_ORIGIN_B1F",
     "MAP_ROUTE129",
     "MAP_ROUTE130",
     "MAP_ROUTE131",
@@ -1473,18 +1498,19 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 45,
    "steps": [
-    "Dive in Route 126's deep water and surface inside the crater of **Sootopolis City**.",
-    "Groudon and Kyogre are clashing in the city; Steven leads you to **Wallace** at the Cave of Origin.",
-    "Wallace sends you to **Sky Pillar** on Route 131; surf south from Route 126 through Routes 127 to 130 (Sky Pillar sits just east of Pacifidlog Town).",
-    "Climb Sky Pillar to the top, where **Rayquaza** wakes and flies off to Sootopolis.",
-    "Return to Sootopolis and watch Rayquaza calm the two titans.",
-    "Wallace gives you **HM07 Waterfall** and the Sootopolis Gym opens."
+    "Dive in the deep water on **Route 126** and surface inside the crater of **Sootopolis City**, where Groudon and Kyogre are fighting.",
+    "Surf west from the Gym to meet **Steven**; he takes you to the **Cave of Origin** and asks you to find **Wallace** inside.",
+    "Wallace is on B1F. He tells you about Rayquaza and, once you mention Sky Pillar, heads there.",
+    "From Route 128, surf south through **Route 129** and **Route 130** to **Route 131**; Sky Pillar stands on the island on its north side.",
+    "Wallace opens the door for you. Climb the tower (on 4F, drop through the cracked floor to reach the rest of 3F) and wake **Rayquaza** at the top; it flies off to Sootopolis.",
+    "Back in Sootopolis, Rayquaza ends the fight and the weather returns to normal. Wallace gives you **HM07 Waterfall**.",
+    "Optional: west of Sky Pillar, **Pacifidlog Town** has a man who gives **TM27 Return** to a friendly lead Pokémon (**TM21 Frustration** to an unfriendly one).",
+    "Optional: Rayquaza is back on top of Sky Pillar. Climb it again with the Mach Bike to catch it at level 70, even before the League."
    ],
    "tips": [
-    "Route 129 has a 1% surfing Wailord; you also need a Wailord for the Sealed Chamber.",
+    "Route 129 has a 1% surfing Wailord.",
     "Route 130's Mirage Island (Wynaut) only appears on some days.",
-    "Sky Pillar has Banette, Claydol, Dusclops and a 6% Altaria on 5F.",
-    "After the Sootopolis crisis ends you can return to Sky Pillar with the Mach Bike and catch the level 70 Rayquaza right away, even before the League."
+    "Sky Pillar has Banette, Claydol, Dusclops and a 6% Altaria on 5F."
    ],
    "bosses": [],
    "recommended": [
@@ -1519,11 +1545,11 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 46,
    "steps": [
-    "Grab **TM31 Brick Break** from a house in Sootopolis.",
-    "In the Gym, step on every ice tile in each room to open the stairs; falling through drops you to B1F.",
+    "Get **TM31 Brick Break** from a house in Sootopolis; a girl in the Pokémon Center teaches Double-Edge.",
+    "In the Gym, step on every ice tile in a room exactly once to open the stairs; stepping on a cracked tile again drops you to B1F.",
     "Challenge **Leader Juan**: Luvdisc, Whiscash, Sealeo, Crawdaunt and a level 46 Kingdra.",
-    "Earn the **Rain Badge** and **TM03 Water Pulse**; Waterfall now works in the field.",
-    "Surf east along Route 128 to **Ever Grande City** and use Waterfall there to climb up to the Pokémon League."
+    "Earn the **Rain Badge** (all Pokémon obey you, Waterfall works outside battle) and **TM03 Water Pulse**.",
+    "Optional: with Waterfall, the upper part of Meteor Falls holds **TM02 Dragon Claw**, **TM23 Iron Tail** and the only Bagon."
    ],
    "tips": [
     "Kingdra is Water/Dragon and only weak to Dragon; it carries Ice Beam, Double Team and Rest, so hit it hard and fast.",
@@ -1574,11 +1600,11 @@ window.GAME_DATA = window.GAME_DATA || {}; window.GAME_DATA["emerald"] = window.
    ],
    "levelCap": 45,
    "steps": [
-    "Surf east from Route 128 into **Ever Grande City**, use **Waterfall** to climb to the upper level and heal at its Pokémon Center.",
-    "Make sure your party can use Strength, Rock Smash, Flash, Surf and Waterfall for **Victory Road**.",
-    "At the cave entrance, **Wally** challenges you: Altaria, Delcatty, Roselia, Magneton and a level 45 Gardevoir.",
-    "Navigate the three floors, picking up **TM29 Psychic** on B1F.",
-    "Exit at the top and enter the **Pokémon League** building."
+    "Surf east through Route 128 to **Ever Grande City**, climb the waterfall and heal at the Pokémon Center.",
+    "**Victory Road** needs Surf, Strength, Rock Smash and Waterfall; Flash is optional.",
+    "On 1F, after crossing the bridges, **Wally** challenges you: Altaria, Delcatty, Roselia, Magneton and a level 45 Gardevoir.",
+    "Work through B1F and B2F; a ladder from B2F leads to an isolated cliff on B1F with **TM29 Psychic**.",
+    "Exit at the top and follow the path to the **Pokémon League**."
    ],
    "tips": [
     "Victory Road has Hariyama, Lairon, Medicham, Sableye and Mawile at around level 40.",

@@ -806,6 +806,20 @@ def apply_avail_hints(data, game):
                     m["title"] = re.sub(r"\)$", ", postgame)", m["title"])
 
 
+EMERALD_GIFT_TIMING = {
+    "MAP_DEWFORD_TOWN_HALL:gift:1": ("after Norman", "This man only appears in Dewford Hall after you beat Norman "
+                                     "(FLAG_HIDE_DEWFORD_HALL_SLUDGE_BOMB_MAN is cleared in the Petalburg Gym)."),
+    "MAP_MAUVILLE_CITY:gift:1": ("after Norman", "Wattson waits outside in Mauville and gives you this after you beat Norman."),
+    "MAP_MAUVILLE_CITY:gift:2": ("after New Mauville", "Wattson's reward for switching off the New Mauville generator."),
+    "MAP_FALLARBOR_TOWN_COZMOS_HOUSE:gift:1": ("for the Meteorite", "Professor Cozmo is home after Mt. Chimney and trades this for the Meteorite."),
+    "MAP_RUSTBORO_CITY_DEVON_CORP_3F:gift:1": ("after the Letter", "Mr. Stone gives this once you have delivered his Letter to Steven."),
+    "MAP_RUSTBORO_CITY_DEVON_CORP_3F:gift:2": ("after the Letter", "Mr. Stone gives this once you have delivered his Letter to Steven."),
+    "MAP_RUSTBORO_CITY:gift:1": ("after Rusturf Tunnel", "The Devon researcher gives this when you bring back the Devon Goods."),
+    "MAP_ROUTE116:gift:1": ("after the Oceanic Museum", "This Devon employee appears after you deliver the goods in Slateport."),
+    "MAP_ROUTE104:gift:2": ("after the Dynamo Badge", "This florist appears once you have met the flower shop owner and have the Dynamo Badge."),
+}
+
+
 def fix_emerald_data():
     """ROM-verified corrections to the Emerald Essence map/dex data (idempotent)."""
     mp, dp = DATA / "emerald" / "map.js", DATA / "emerald" / "dex.js"
@@ -832,6 +846,11 @@ def fix_emerald_data():
             who = "Brendan" if "BRENDANS" in m["id"] else "May"
             m["title"] = f"Gift: Amulet Coin (if you play as {who})"
             m["details"] = "Mom gives this after you win Norman's Balance Badge. Doubles prize money if the holder battles."
+        # Gift NPCs that are hidden or locked until a story event (vanilla decomp flags, same in Essence).
+        when = EMERALD_GIFT_TIMING.get(m["id"])
+        if when and not m["title"].endswith(f" ({when[0]})"):
+            m["title"] = f"{m['title']} ({when[0]})"
+            m["details"] = f"{when[1]} {m.get('details') or ''}".strip()
     # Desert Underpass is not drawn on the map (excluded layout); its entrance is the far end of the
     # Fossil Maniac's tunnel (tile 6,1), which the ROM walls off until FLAG_SYS_GAME_CLEAR (0x864).
     if not any(m["id"].startswith("MAP_DESERT_UNDERPASS:") for m in ms):
