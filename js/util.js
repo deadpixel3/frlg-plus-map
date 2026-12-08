@@ -6,8 +6,8 @@
   PX.BUILD = ((document.currentScript && document.currentScript.src.match(/[?&]v=([^&]+)/)) || [])[1] || "0";
 
   PX.GAMES = {
-    frlg: { id: "frlg", label: "FireRed & LeafGreen+", short: "FRLG+", files: ["map", "dex", "guide"], accent: "#f97316" },
-    emerald: { id: "emerald", label: "Emerald Essence", short: "Emerald", files: ["map", "dex", "guide"], accent: "#10b981" },
+    frlg: { id: "frlg", label: "FireRed & LeafGreen", short: "FRLG", files: ["map", "dex", "guide"], accent: "#f97316" },
+    emerald: { id: "emerald", label: "Emerald", short: "Emerald", files: ["map", "dex", "guide"], accent: "#10b981" },
   };
 
   PX.state = {
@@ -27,7 +27,6 @@
     tm: { label: "TMs & HMs", icon: "💿", color: "#a855f7", count: true },
     hidden_item: { label: "Hidden Items", icon: "✨", color: "#f59e0b", count: true },
     trainer: { label: "Trainers", icon: "⚔️", color: "#3b82f6", count: true },
-    master_trainer: { label: "Master Trainers", icon: "👑", color: "#eab308", count: true },
     gym: { label: "Gyms & Bosses", icon: "🏆", color: "#f97316", count: true },
     pokemon: { label: "Gift & Static Pokémon", icon: "⭐", color: "#10b981", count: true },
     npc: { label: "NPCs, Shops & Tutors", icon: "💬", color: "#06b6d4", count: false },
@@ -41,6 +40,7 @@
     old_rod: "🎣 Old Rod",
     good_rod: "🎣 Good Rod",
     super_rod: "🎣 Super Rod",
+    special_fishing: "🎣 Special Fishing (6 tiles)",
   };
 
   PX.TYPE_COLORS = {
@@ -258,7 +258,7 @@
       .join("")}</div>`;
   };
 
-  // Party with switchable team variants (starter-dependent rivals, Challenge Mode, rematches)
+  // Party with switchable team variants (starter-dependent rivals, rematches)
   PX.teamTabsHtml = (m) => {
     const tabs = [{ label: m.label || "Team", party: m.party, double: m.double }].concat(m.variants || []).concat(m.rematches || []);
     if (tabs.length < 2) return PX.partyHtml(m.party);
@@ -296,7 +296,7 @@
     try {
       obj = JSON.parse(localStorage.getItem(PROG_KEY) || "{}");
     } catch (_) {}
-    // migrate the original FRLG+ map progress
+    // migrate legacy v1 map progress
     try {
       const old = JSON.parse(localStorage.getItem("frlg_plus_map_progress_v1") || "null");
       if (Array.isArray(old) && !obj.frlg) obj.frlg = old;
@@ -360,7 +360,7 @@
     const enc = z.encounters || {};
     const versions = Object.keys(enc);
     const multi = versions.length > 1;
-    const order = ["land", "water", "rock_smash", "old_rod", "good_rod", "super_rod"];
+    const order = ["land", "water", "rock_smash", "old_rod", "good_rod", "super_rod", "special_fishing"];
     const showVers = multi && ver === "BOTH" ? versions : multi ? [ver] : versions;
     let html = "";
     for (const method of order) {
@@ -400,8 +400,11 @@
               </span>
             </a>`;
           })
-          .join("")}</div></div>`;
+          .join("")}</div>${[...new Set(list.flatMap((r) => Object.values(r.per).map((s) => s.note).filter(Boolean)))]
+          .map((n) => `<div class="note">${PX.esc(n)}</div>`)
+          .join("")}</div>`;
     }
+    if (z.note) html += `<div class="note">${PX.esc(z.note)}</div>`;
     return html || `<div class="muted">No wild Pokémon in this area.</div>`;
   };
 

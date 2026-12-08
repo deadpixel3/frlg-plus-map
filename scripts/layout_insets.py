@@ -1,6 +1,6 @@
-"""Move interiors / dungeons of the FRLG+ map next to the door you enter them from.
+"""Move interiors / dungeons of the FRLG map next to the door you enter them from.
 
-build_map_data.py renders each FRLG+ layer as one big picture with dungeons parked
+build_map_data.py renders each FRLG layer as one big picture with dungeons parked
 wherever there was space. This pass cuts every non-overworld map out of that picture,
 groups maps that are linked by warps into a block, and places each block in the
 nearest free spot to its entrance (MapGenie style). It also produces connector lines

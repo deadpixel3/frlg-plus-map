@@ -1,8 +1,6 @@
-"""Low-level helpers for reading a Pokémon Emerald (BPEE) based ROM.
+"""Low-level helpers for reading the Pokémon Emerald (BPEE) ROM.
 
-Tables are located by content signatures rather than fixed offsets, so the
-same code works on vanilla Emerald and on hacks rebuilt from the pokeemerald
-decompilation (whose tables shift by a few hundred bytes).
+Tables are located by content signatures rather than fixed offsets.
 """
 
 import re

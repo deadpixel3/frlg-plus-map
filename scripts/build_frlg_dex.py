@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build assets/data/frlg/dex.js (Pokedex data) from the FRLG-Plus decompilation.
+"""Build assets/data/frlg/dex.js (Pokédex data) from the pret/pokefirered decompilation.
 
 Standard library only. Run from anywhere:
     python3 -I scripts/build_frlg_dex.py
 
-Reads everything from .repo/FRLG-Plus (never from hardcoded vanilla data):
+Reads everything from .repo/pokefirered (never from hardcoded data):
 species stats/types/abilities, evolutions, level-up/TM/HM/tutor/egg moves,
-Pokedex entries (FireRed text), move data, TM/HM table and the type chart.
+Pokédex entries (FireRed text), move data, TM/HM table and the type chart.
 """
 
 import json
@@ -17,12 +17,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = ROOT / ".repo" / "FRLG-Plus"
+REPO = ROOT / ".repo" / "pokefirered"
 OUT = ROOT / "assets" / "data" / "frlg" / "dex.js"
 MAP_DATA = ROOT / "assets" / "data" / "map_data.json"
 
-# Preprocessor symbols assumed for the build (FireRed).
-DEFINED = {"FIRERED": True, "LEAFGREEN": False, "ENGLISH": True}
+# Preprocessor symbols assumed for the build (FireRed Rev 1.0).
+DEFINED = {"FIRERED": True, "LEAFGREEN": False, "ENGLISH": True, "REVISION": 0}
 
 WARNINGS = []
 
@@ -82,7 +82,8 @@ def eval_pp_condition(expr):
     e = e.replace("&&", " and ").replace("||", " or ")
     e = re.sub(r"!(?!=)", " not ", e)
     for k, v in DEFINED.items():
-        e = re.sub(r"\b%s\b" % k, "True" if v else "False", e)
+        rep = ("True" if v else "False") if isinstance(v, bool) else str(v)
+        e = re.sub(r"\b%s\b" % k, rep, e)
     try:
         return bool(eval(e, {"__builtins__": {}}, {"True": True, "False": False}))
     except Exception:
@@ -326,7 +327,6 @@ ITEM_NAME_OVERRIDES = {
     "ITEM_BLACK_GLASSES": "BlackGlasses",
     "ITEM_BRIGHT_POWDER": "BrightPowder",
     "ITEM_THUNDER_STONE": "Thunderstone",
-    "ITEM_LINK_BRACELET": "Link Bracelet",
     "ITEM_KINGS_ROCK": "King's Rock",
     "ITEM_UP_GRADE": "Up-Grade",
     "ITEM_POKE_BALL": "Poké Ball",
@@ -570,8 +570,6 @@ def evo_text(method, param, param2, items):
         return "Level %s (needs an empty party slot)" % param
     if method == "EVO_BEAUTY":
         return "Beauty %s" % param
-    if method == "EVO_STONE_HELD":
-        return "Use %s while holding %s" % (item(param), item(param2))
     warn("unknown evolution method %s" % method)
     return title_const(method, "EVO_") + " " + param
 
@@ -595,17 +593,10 @@ def parse_level_up(move_names):
 
 def parse_tmhm():
     txt = read_c("src/data/pokemon/tmhm_learnsets.h")
-    arrays = {}
-    for m in re.finditer(r"\b(\w+)\s*\[\s*\]\s*=\s*\{(.*?)\};", txt, re.S):
-        codes = re.findall(r"TMHM\(\s*((?:TM|HM)\d+)\w*\s*\)", m.group(2))
-        arrays[m.group(1)] = codes
     out = {}
-    for key, body in designated_blocks(txt, "gTMHMLearnsets"):
-        sym = body.strip()
-        if sym not in arrays:
-            warn("TM/HM learnset %s for %s not found" % (sym, key))
-            continue
-        codes = sorted(set(arrays[sym]), key=lambda c: (0 if c.startswith("TM") else 1, int(c[2:])))
+    for key, body in designated_blocks(txt, "sTMHMLearnsets"):
+        codes = re.findall(r"TMHM\(\s*((?:TM|HM)\d+)\w*\s*\)", body)
+        codes = sorted(set(codes), key=lambda c: (0 if c.startswith("TM") else 1, int(c[2:])))
         out[key] = codes
     return out
 
@@ -733,7 +724,7 @@ def parse_dex_entries():
         f = {}
         cm = re.search(r"\.categoryName\s*=\s*_\((.*?)\)\s*,", body, re.S)
         f["category"] = c_string(cm.group(1)) if cm else ""
-        for fld in ("height", "weight", "description_FR"):
+        for fld in ("height", "weight", "description"):
             m = re.search(r"\.%s\s*=\s*([^,\n]+)" % fld, body)
             f[fld] = m.group(1).strip() if m else None
         out[key] = f
@@ -890,10 +881,10 @@ def main():
 
         entry = dex_entries.get("NATIONAL_DEX_" + key[len("SPECIES_"):], {})
         flavor = ""
-        if entry.get("description_FR"):
-            flavor = clean_flavor(dex_text.get(entry["description_FR"], ""))
+        if entry.get("description"):
+            flavor = clean_flavor(dex_text.get(entry["description"], ""))
             if not flavor:
-                warn("no FR dex text for %s (%s)" % (key, entry["description_FR"]))
+                warn("no FR dex text for %s (%s)" % (key, entry["description"]))
         else:
             warn("no dex entry for %s" % key)
 

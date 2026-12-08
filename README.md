@@ -1,19 +1,19 @@
-# PokéAtlas: FRLG+ & Emerald Essence
+# PokéAtlas: FireRed, LeafGreen & Emerald
 
-One site for playing two ROM hacks: an interactive map, a walkthrough, a Pokédex, a team builder and a type chart, with a switch between **Pokémon FireRed/LeafGreen+** (Kanto + Sevii) and **Pokémon Emerald Essence v1.3** (Hoenn).
+One site for playing the Gen 3 GBA games: an interactive map, a walkthrough, a Pokédex, a team builder and a type chart, with a switch between **Pokémon FireRed & LeafGreen** (Kanto + Sevii Islands) and **Pokémon Emerald** (Hoenn).
 
-Live: https://deadpixel3.github.io/frlg-plus-map/
+Live: https://deadpixel3.github.io/pokeatlas/
 
 ## Features
 
 **Map**
 - Pixel-accurate maps rendered from the games' own tilesets, with every overworld NPC, trainer and item sprite drawn in.
-- Kanto, Sevii and all FRLG+ dungeons. All of Hoenn with every building, cave and island, plus an underwater layer.
-- Every interior and dungeon sits right next to the door you enter it from, with a dashed connector line back to the entrance (`scripts/layout_insets.py` for FRLG+, the placement step in `build_emerald_data.py` for Emerald).
+- Kanto, Sevii and all FireRed/LeafGreen dungeons. All of Hoenn with every building, cave and island, plus an underwater layer.
+- Every interior and dungeon sits right next to the door you enter it from, with a dashed connector line back to the entrance (`scripts/layout_insets.py` for FRLG, the placement step in `build_emerald_data.py` for Emerald).
 - Large maps are served as WebP tile pyramids, so they stay fast on phones and iPads. Pinch-zoom and touch work, and you can long-press a marker to mark it found.
 - Markers cover items, TMs/HMs, hidden items, trainers, Gym Leaders and bosses, gift and static Pokémon, shops (with full inventories), tutors and entrances.
 - Clicking an entrance takes you to the floor or interior behind it.
-- Trainer cards show the full team (levels, moves, held items), starter-dependent rival teams, Challenge Mode teams and rematches.
+- Trainer cards show the full team (levels, moves, held items), starter-dependent rival teams and rematches.
 - Every Pokémon shows **what it is weak to**: wild encounters, trainer teams, gifts and statics.
 - Wild encounter tables per area, with the FR/LG version toggle.
 - Progress checklist saved in your browser, with export, import and reset.
@@ -24,7 +24,7 @@ Live: https://deadpixel3.github.io/frlg-plus-map/
 - Areas link straight to the map.
 
 **Pokédex**
-- Stats, abilities, type defenses, where to find each Pokémon in this hack, evolution chain, and level-up, TM/HM, tutor and egg moves.
+- Stats, abilities, type defenses, where to find each Pokémon in this game, evolution chain, and level-up, TM/HM, tutor and egg moves.
 
 **Team builder**
 - Six slots per game, with defensive and offensive coverage.
@@ -49,15 +49,15 @@ Setup (one time):
 python3 -m venv .venv && .venv/bin/pip install numpy pillow
 ```
 
-FRLG+ comes from the [FRLG-Plus decomp](https://github.com/Deokishisu/FRLG-Plus), cloned into `.repo/FRLG-Plus`:
+FireRed & LeafGreen comes from the [pret/pokefirered](https://github.com/pret/pokefirered) decomp, cloned into `.repo/pokefirered`:
 ```bash
 python3 scripts/build_map_data.py      # maps, markers, encounters -> assets/data/map_data.json
 python3 -I scripts/build_frlg_dex.py   # Pokédex -> assets/data/frlg/dex.js
 ```
 
-Emerald Essence is read straight from your patched ROM. It also uses the pokeemerald decomp in `.repo/pokeemerald` for constant names:
+Emerald is read from a clean Pokémon Emerald (USA) ROM, using the [pret/pokeemerald](https://github.com/pret/pokeemerald) decomp in `.repo/pokeemerald` for constant and map names:
 ```bash
-.venv/bin/python scripts/emerald/build_emerald_data.py "/path/to/Emerald Essence.gba"
+.venv/bin/python scripts/emerald/build_emerald_data.py "/path/to/Pokemon - Emerald Version (USA).gba"
 ```
 
 Then wrap the data and cut the map tiles:

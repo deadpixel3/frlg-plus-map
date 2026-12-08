@@ -1,4 +1,4 @@
-"""Map headers, events, scripts and tile rendering for Emerald-based ROMs."""
+"""Map headers, events, scripts and tile rendering for Pokémon Emerald."""
 
 import json
 import struct

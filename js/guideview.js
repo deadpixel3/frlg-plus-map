@@ -73,7 +73,7 @@
     // markers in chapter areas
     const inAreas = d.map.markers.filter((m) => areas.some((z) => PX.markerInZone(m, z)));
     const items = inAreas.filter((m) => ["item", "tm", "hidden_item"].includes(m.category) || (m.category === "npc" && m.giftNpc));
-    const trainers = inAreas.filter((m) => m.category === "trainer" || m.category === "master_trainer");
+    const trainers = inAreas.filter((m) => m.category === "trainer");
     const gifts = inAreas.filter((m) => m.category === "pokemon");
     const shops = inAreas.filter((m) => m.shop && m.shop.length);
 

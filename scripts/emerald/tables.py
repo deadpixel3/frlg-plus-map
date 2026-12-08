@@ -1,4 +1,4 @@
-"""Locate and decode the main data tables of an Emerald-based ROM."""
+"""Locate and decode the main data tables of the Pokémon Emerald ROM."""
 
 import struct
 
@@ -57,7 +57,7 @@ def locate(rom):
     # Egg moves: flat u16 list, 20000 + species starts a block; Bulbasaur's first is Light Screen (113)
     t["eggMoves"] = _one(rom.findall(struct.pack("<HH", 20001, 113), 2), "egg moves")
     t["tmMoves"] = _one(rom.findall(struct.pack("<HHH", 264, 337, 352), 2), "TM table")
-    # TM/HM learnsets: species 0 zero, Bulbasaur known bitfield (unchanged in vanilla)
+    # TM/HM learnsets: species 0 zero, Bulbasaur known bitfield
     cand = rom.findall(bytes.fromhex("20073584081ee400"), 4)
     t["tmhmLearnsets"] = _one([c - 8 for c in cand if rom.b[c - 8:c] == bytes(8)], "tmhm learnsets")
     # Tutor moves (30 u16) + per-species u32 bitfield follows

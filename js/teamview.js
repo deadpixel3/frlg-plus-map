@@ -149,11 +149,11 @@
   PX.findBossMarker = (b, ch) => {
     const d = PX.state.data;
     const nm = PX.norm(b.name);
-    const cands = d.map.markers.filter((m) => m.party && m.party.length && PX.norm(m.title).includes(nm) && ["gym", "trainer", "master_trainer"].includes(m.category));
+    const cands = d.map.markers.filter((m) => m.party && m.party.length && PX.norm(m.title).includes(nm) && ["gym", "trainer"].includes(m.category));
     if (!cands.length) return null;
-    // the normal-mode, first-time team unless the guide names a variant explicitly
-    if (!/challenge|rematch/i.test(b.name)) {
-      const plain = cands.filter((m) => !/\((?:[^)]*\b)?(challenge|rematch|easy)/i.test(m.title));
+    // first-time team unless the guide names a rematch explicitly
+    if (!/rematch/i.test(b.name)) {
+      const plain = cands.filter((m) => !/\((?:[^)]*\b)?rematch/i.test(m.title));
       if (plain.length) cands.splice(0, cands.length, ...plain);
     }
     if (b.map) {
@@ -227,7 +227,7 @@
     const bosses = PX.bossList();
 
     // ---- slots
-    let html = `<div class="page-head"><h1>🛡️ Team Builder</h1><p class="muted">Plan a team for <b>${esc(PX.GAMES[PX.state.game].label)}</b>. Types come from this game's own data, so hack changes are respected. Saved in your browser.</p></div>
+    let html = `<div class="page-head"><h1>🛡️ Team Builder</h1><p class="muted">Plan a team for <b>${esc(PX.GAMES[PX.state.game].label)}</b>. Type matchups and encounter availability come straight from the game's data. Saved in your browser.</p></div>
     <div class="team-slots">`;
     for (let i = 0; i < 6; i++) {
       const p = t[i];

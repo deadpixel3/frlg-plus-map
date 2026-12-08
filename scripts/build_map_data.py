@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-FRLG-Plus Interactive Map Generator
+Pokémon FireRed & LeafGreen Interactive Map Generator
 Extracts tilesets, stitched overworld & dungeon maps, items, hidden items,
-trainers, Master Trainers, Move Tutors, key NPCs, warps, and wild encounters
-directly from the Deokishisu/FRLG-Plus decompilation repository.
+trainers, Move Tutors, key NPCs, warps, and wild encounters
+directly from the pret/pokefirered decompilation repository.
 
 Zero external dependencies (uses only Python 3 standard library).
 """
@@ -20,7 +20,7 @@ from collections import deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = ROOT / ".repo" / "FRLG-Plus"
+REPO = ROOT / ".repo" / "pokefirered"
 OUT_MAPS = ROOT / "assets" / "maps"
 OUT_DATA = ROOT / "assets" / "data"
 
@@ -372,7 +372,7 @@ def blit_map_into_canvas(canvas, canvas_w_px, offset_x_mt, offset_y_mt, layout, 
 
 
 # ---------------------------------------------------------------------------
-# Game Data Parsers (Items, Species, Moves, Trainers, Master Trainers, Encounters)
+# Game Data Parsers (Items, Species, Moves, Trainers, Encounters)
 # ---------------------------------------------------------------------------
 
 def title_from_const(s, prefix=""):
@@ -445,7 +445,7 @@ def parse_species_types():
         return {}
     txt = path.read_text(errors="ignore")
     species_types = {}
-    for m in re.finditer(r'\[(SPECIES_\w+)\]\s*=\s*\{(.*?)\n    \},', txt, re.S):
+    for m in re.finditer(r'\[(SPECIES_\w+)\]\s*=\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}', txt, re.S):
         sp_const, body = m.group(1), m.group(2)
         if sp_const in ("SPECIES_NONE", "SPECIES_EGG"):
             continue
@@ -460,7 +460,7 @@ def parse_species_types():
 
 
 def parse_party_file(path):
-    """Parse trainer_parties.h or master_trainer_parties.h into dict(party_sym -> list of mon dicts)."""
+    """Parse trainer_parties.h into dict(party_sym -> list of mon dicts)."""
     txt = path.read_text(errors="ignore")
     parties = {}
     # Match: static const struct TrainerMon... sParty_Name[] = { ... };
@@ -495,7 +495,7 @@ def parse_party_file(path):
 def parse_trainers_file(path, parties):
     txt = path.read_text(errors="ignore")
     trainers = {}
-    pattern = re.compile(r'\[((?:TRAINER|MASTER)_\w+)\]\s*=\s*\{(.*?)\n    \},', re.S)
+    pattern = re.compile(r'\[(TRAINER_\w+)\]\s*=\s*\{(.*?)\n    \},', re.S)
     for m in pattern.finditer(txt):
         tid, body = m.group(1), m.group(2)
         tclass_m = re.search(r'\.trainerClass\s*=\s*(TRAINER_CLASS_\w+)', body)
@@ -523,37 +523,17 @@ def parse_trainers_file(path, parties):
 
 
 def parse_wild_encounters():
-    """Parse src/data/wild_encounters.h for both FireRed & LeafGreen tables per MAP_ID."""
-    txt = (REPO / "src/data/wild_encounters.h").read_text(errors="ignore")
+    """Parse src/data/wild_encounters.json (pret pokefirered) for both FireRed & LeafGreen tables per MAP_ID."""
+    data = json.load(open(REPO / "src/data/wild_encounters.json"))
+    group = next(g for g in data["wild_encounter_groups"] if g.get("for_maps"))
+    rates = {f["type"]: f["encounter_rates"] for f in group["fields"]}
+    fish_groups = next(f.get("groups", {}) for f in group["fields"] if f["type"] == "fishing_mons")
 
-    # Slot rates
-    LAND_RATES = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
-    WATER_RATES = [60, 30, 5, 4, 1]
-    ROCK_RATES = [60, 30, 5, 4, 1]
-    OLD_ROD_RATES = [70, 30]
-    GOOD_ROD_RATES = [60, 20, 20]
-    SUPER_ROD_RATES = [40, 40, 15, 4, 1]
-
-    # 1. Parse all WildPokemon arrays
-    arrays = {}
-    for m in re.finditer(r'const struct WildPokemon\s+(s\w+)\[\]\s*=\s*\{(.*?)\};', txt, re.S):
-        sym, body = m.group(1), m.group(2)
-        slots = []
-        for sm in re.finditer(r'\{\s*(\d+)\s*,\s*(\d+)\s*,\s*(SPECIES_\w+)\s*\}', body):
-            slots.append((int(sm.group(1)), int(sm.group(2)), title_from_const(sm.group(3), "SPECIES_")))
-        arrays[sym] = slots
-
-    # 2. Parse WildPokemonInfo structs -> (rate, array_sym)
-    infos = {}
-    for m in re.finditer(r'const struct WildPokemonInfo\s+(s\w+)\s*=\s*\{\s*(\d+)\s*,\s*(s\w+)\s*\};', txt):
-        infos[m.group(1)] = (int(m.group(2)), m.group(3))
-
-    def summarize(slots, rates):
+    def summarize(mons, slot_rates):
         agg = {}
-        for i, (mn, mx, sp) in enumerate(slots):
-            if i >= len(rates):
-                break
-            r = rates[i]
+        for mon, r in zip(mons, slot_rates):
+            sp = title_from_const(mon["species"], "SPECIES_")
+            mn, mx = mon["min_level"], mon["max_level"]
             if sp not in agg:
                 agg[sp] = {"species": sp, "min": mn, "max": mx, "rate": r}
             else:
@@ -562,65 +542,37 @@ def parse_wild_encounters():
                 agg[sp]["rate"] += r
         return sorted(agg.values(), key=lambda x: (-x["rate"], x["species"]))
 
-    def extract_table(info_sym, kind):
-        if not info_sym or info_sym == "NULL" or info_sym not in infos:
-            return None
-        _, arr_sym = infos[info_sym]
-        slots = arrays.get(arr_sym, [])
-        if not slots:
-            return None
-        if kind == "land":
-            return {"land": summarize(slots, LAND_RATES)}
-        elif kind == "water":
-            return {"water": summarize(slots, WATER_RATES)}
-        elif kind == "rock":
-            return {"rock_smash": summarize(slots, ROCK_RATES)}
-        elif kind == "fishing":
-            res = {}
-            if len(slots) >= 2:
-                res["old_rod"] = summarize(slots[0:2], OLD_ROD_RATES)
-            if len(slots) >= 5:
-                res["good_rod"] = summarize(slots[2:5], GOOD_ROD_RATES)
-            if len(slots) >= 10:
-                res["super_rod"] = summarize(slots[5:10], SUPER_ROD_RATES)
-            return res
-        return None
-
-    # 3. Parse gWildMonHeaders[]
     encounters = {}
-    hdr_idx = txt.rfind("gWildMonHeaders[]")
-    if hdr_idx != -1:
-        hdr_txt = txt[hdr_idx:]
-        for m in re.finditer(r'\{([^{}]+)\}', hdr_txt):
-            block = m.group(1)
-            mg = re.search(r'\.mapGroup\s*=\s*MAP_GROUP\((\w+)\)', block)
-            if not mg:
-                continue
-            map_id = "MAP_" + mg.group(1)
-            entry = {"FR": {}, "LG": {}}
-            for ver in ("FR", "LG"):
-                for field, kind in [
-                    (f"landMonsInfo_{ver}", "land"),
-                    (f"waterMonsInfo_{ver}", "water"),
-                    (f"rockSmashMonsInfo_{ver}", "rock"),
-                    (f"fishingMonsInfo_{ver}", "fishing"),
-                ]:
-                    fm = re.search(rf'\.{field}\s*=\s*&?(s\w+|NULL)', block)
-                    if fm and fm.group(1) != "NULL":
-                        tbl = extract_table(fm.group(1), kind)
-                        if tbl:
-                            entry[ver].update(tbl)
-            if entry["FR"] or entry["LG"]:
-                encounters[map_id] = entry
+    seen = set()
+    for e in group["encounters"]:
+        ver = "FR" if e["base_label"].endswith("_FireRed") else "LG"
+        key = (e["map"], ver)
+        if key in seen:
+            # Keep only the first table per (map, version); later entries (e.g. Altering Cave _2.._9) are Mystery Gift variants.
+            continue
+        seen.add(key)
+        entry = encounters.setdefault(e["map"], {"FR": {}, "LG": {}})[ver]
+        if e.get("land_mons"):
+            entry["land"] = summarize(e["land_mons"]["mons"], rates["land_mons"])
+        if e.get("water_mons"):
+            entry["water"] = summarize(e["water_mons"]["mons"], rates["water_mons"])
+        if e.get("rock_smash_mons"):
+            entry["rock_smash"] = summarize(e["rock_smash_mons"]["mons"], rates["rock_smash_mons"])
+        if e.get("fishing_mons"):
+            mons = e["fishing_mons"]["mons"]
+            fr = rates["fishing_mons"]
+            for rod, idx in fish_groups.items():
+                sel = [i for i in idx if i < len(mons)]
+                if sel:
+                    entry[rod] = summarize([mons[i] for i in sel], [fr[i] for i in sel])
     return encounters
 
 
 def parse_all_scripts():
-    """Index script labels -> item / trainer / master_trainer / move_tutor / shop / healer / pokemon info."""
+    """Index script labels -> item / trainer / move_tutor / shop / healer / pokemon info."""
     script_items = {}          # label -> list of (ITEM_*, qty)
     script_trainers = {}       # label -> list of TRAINER_* IDs directly in label
     script_calls = {}          # label -> set of called/goto'd labels
-    script_masters = {}
     script_tutors = {}
     script_shops = set()
     script_healers = set()
@@ -634,8 +586,7 @@ def parse_all_scripts():
         ("FossilScientist", "Fossil Reviver", "Service NPC", "Revives Helix Fossil, Dome Fossil, and Old Amber into Pokémon."),
         ("BikeShop_EventScript_Clerk", "Bike Shop", "Service NPC", "Exchange Bike Voucher for a Bicycle."),
         ("DaycareWoman", "Pokémon Day Care", "Service NPC", "Leave Pokémon to gain levels (and breed eggs on Four Island)."),
-        ("GlassWorker", "Glass Workshop (FRLG+)", "Service NPC", "Crafts flutes and items from volcanic ash collected with the Soot Sack."),
-        ("TwoIsland_CapeBrink_House_EventScript_StarterTutor", "Ultimate Move Tutor (Frenzy Plant / Blast Burn / Hydro Cannon)", "Move Tutor", "Teaches Frenzy Plant, Blast Burn, or Hydro Cannon to fully evolved Kanto starters."),
+        ("TwoIsland_CapeBrink_House_EventScript_StarterTutor", "Ultimate Move Tutor (Frenzy Plant / Blast Burn / Hydro Cannon)", "Move Tutor", "Teaches Frenzy Plant, Blast Burn, or Hydro Cannon to fully evolved Kanto starters (once each)."),
     ]
 
     def scan_file(path):
@@ -673,10 +624,6 @@ def parse_all_scripts():
                 lst = script_trainers.setdefault(cur_label, [])
                 if tm.group(1) not in lst:
                     lst.append(tm.group(1))
-            # Master Trainer battle
-            mm = re.search(r'\btrainerbattle_\w+\s+(MASTER_\w+)', s)
-            if mm and cur_label not in script_masters:
-                script_masters[cur_label] = mm.group(1)
             # Move tutor
             mt = re.search(r'MOVETUTOR_(\w+)', s)
             if mt and cur_label not in script_tutors:
@@ -762,7 +709,6 @@ def parse_all_scripts():
     return {
         "items": resolved_items,
         "trainers": resolved_trainers,
-        "masters": script_masters,
         "tutors": resolved_tutors,
         "shops": script_shops,
         "healers": script_healers,
@@ -965,7 +911,7 @@ def read_png_palette(path):
 
 
 def load_all_object_sprites():
-    """Parse FRLG-Plus object_event tables and load every overworld sprite (NPCs, trainers, Pokémon, items, HM obstacles)."""
+    """Parse pokefirered object_event tables and load every overworld sprite (NPCs, trainers, Pokémon, items, HM obstacles)."""
     oe_dir = REPO / "src/data/object_events"
     ptrs_txt = (oe_dir / "object_event_graphics_info_pointers.h").read_text(errors="ignore")
     info_txt = (oe_dir / "object_event_graphics_info.h").read_text(errors="ignore")
@@ -1117,7 +1063,6 @@ def extract_markers_for_map(mdata, ox_mt, oy_mt, layer_id, game_data, dungeon_lo
     scripts = game_data["scripts"]
     items_db = game_data["items"]
     trainers_db = game_data["trainers"]
-    masters_db = game_data["masters"]
 
     def make_xy(x, y):
         if is_indoor_summary and entrance_xy:
@@ -1126,38 +1071,13 @@ def extract_markers_for_map(mdata, ox_mt, oy_mt, layer_id, game_data, dungeon_lo
 
     sub_prefix = f"Inside {map_name}: " if is_indoor_summary else ""
 
-    # 1. Object events (Items, Trainers, Master Trainers, Move Tutors, Legendaries, Shops, Healers)
+    # 1. Object events (Items, Trainers, Move Tutors, Legendaries, Shops, Healers)
     seen_story_trainers = set()
     for idx, obj in enumerate(mdata.get("object_events", [])):
         gfx = obj.get("graphics_id", "")
         script = obj.get("script", "")
         ttype = obj.get("trainer_type", "TRAINER_TYPE_NONE")
         px, py = make_xy(obj["x"], obj["y"])
-
-        # Master Trainers (FRLG+)
-        if script in scripts["masters"] or "MasterTrainer_EventScript_" in script:
-            mid = scripts["masters"].get(script)
-            if not mid and "MasterTrainer_EventScript_" in script:
-                mid = "MASTER_" + script.replace("MasterTrainer_EventScript_", "").upper()
-            mt = masters_db.get(mid, {})
-            species = title_from_const(mid or script.replace("MasterTrainer_EventScript_", ""), "MASTER_")
-            tname = mt.get("name", "")
-            tclass = mt.get("class", "Master Trainer")
-            party = mt.get("party", [])
-            title = f"{species} Master ({tclass} {tname})".strip()
-            markers.append({
-                "id": f"{layer_id}:{mdata['name']}:master:{idx}",
-                "layer": layer_id,
-                "category": "master_trainer",
-                "title": f"{sub_prefix}{title}",
-                "map": map_name,
-                "x": px,
-                "y": py,
-                "badge": "FRLG+",
-                "party": party,
-                "details": f"Post-game Master Trainer. Lead with your own {species}: only your first Pokémon battles, and theirs is created at your lead's level.",
-            })
-            continue
 
         # Visible Item Ball / TM / NPC Gift Item
         if gfx == "OBJ_EVENT_GFX_ITEM_BALL" or script in scripts["items"]:
@@ -1213,7 +1133,7 @@ def extract_markers_for_map(mdata, ox_mt, oy_mt, layer_id, game_data, dungeon_lo
                 "map": map_name,
                 "x": px,
                 "y": py,
-                "details": f"Teaches {mv}. Free the first time; in FRLG+ it can be taught again for a fee.",
+                "details": f"Teaches {mv}. One use only.",
             })
             continue
 
@@ -1246,17 +1166,8 @@ def extract_markers_for_map(mdata, ox_mt, oy_mt, layer_id, game_data, dungeon_lo
                 seen_story_trainers.add(tid)
                 tr = trainers_db[tid]
                 is_boss = any(k in tid for k in ("LEADER_", "ELITE_FOUR_", "CHAMPION_", "BOSS_GIOVANNI", "RIVAL_"))
-                variant_tag = ""
-                badge = None
-                if "_CHALLENGE" in tid:
-                    variant_tag = " (Challenge Mode)"
-                    badge = "FRLG+"
-                elif "_REMATCH" in tid or (is_boss and tid.endswith("_2")):
-                    variant_tag = " (Rematch)"
-                    badge = "FRLG+" if "_REMATCH" in tid else None
-                elif "_EASY" in tid:
-                    variant_tag = " (Easy Mode)"
-                    badge = "FRLG+"
+                is_rematch = ("ELITE_FOUR_" in tid and tid.endswith("_2")) or "_REMATCH_" in tid
+                variant_tag = " (Rematch)" if is_rematch else ""
                 title = f"{tr['class']} {tr['name']}".strip() + variant_tag
                 mk = {
                     "id": f"{layer_id}:{mdata['name']}:trainer:{idx}:{t_i}" if t_i > 0 else f"{layer_id}:{mdata['name']}:trainer:{idx}",
@@ -1269,15 +1180,12 @@ def extract_markers_for_map(mdata, ox_mt, oy_mt, layer_id, game_data, dungeon_lo
                     "double": tr["double"],
                     "party": tr["party"],
                     "details": (
-                        "FRLG+ Challenge Mode boss team." if "_CHALLENGE" in tid else
-                        "Post-game Rematch team." if ("_REMATCH" in tid or (is_boss and tid.endswith("_2"))) else
+                        "Post-game Rematch team." if is_rematch else
                         "Story / Boss battle." if is_boss else
                         "Double Battle." if tr["double"] else
                         "Story trainer battle." if ttype == "TRAINER_TYPE_NONE" else "Trainer battle."
                     ),
                 }
-                if badge:
-                    mk["badge"] = badge
                 markers.append(mk)
                 added_any = True
             if added_any:
@@ -1427,7 +1335,7 @@ def main():
     OUT_DATA.mkdir(parents=True, exist_ok=True)
 
     print("1. Loading layouts, maps, tilesets, and game data...")
-    layouts = {l["id"]: l for l in json.load(open(REPO / "data/layouts/layouts.json"))["layouts"]}
+    layouts = {l["id"]: l for l in json.load(open(REPO / "data/layouts/layouts.json"))["layouts"] if "id" in l}
     maps_by_id = {}
     maps_by_name = {}
     for p in glob.glob(str(REPO / "data/maps/*/map.json")):
@@ -1443,20 +1351,17 @@ def main():
     items_db = parse_items()
     species_types = parse_species_types()
     reg_parties = parse_party_file(REPO / "src/data/trainer_parties.h")
-    master_parties = parse_party_file(REPO / "src/data/master_trainer_parties.h")
     trainers_db = parse_trainers_file(REPO / "src/data/trainers.h", reg_parties)
-    masters_db = parse_trainers_file(REPO / "src/data/master_trainers.h", master_parties)
     encounters_db = parse_wild_encounters()
     scripts_db = parse_all_scripts()
 
     game_data = {
         "items": items_db,
         "trainers": trainers_db,
-        "masters": masters_db,
         "encounters": encounters_db,
         "scripts": scripts_db,
     }
-    print(f"   Loaded {len(maps_by_id)} maps, {len(items_db)} items, {len(trainers_db)} trainers, {len(masters_db)} master trainers, {len(encounters_db)} wild encounter areas.")
+    print(f"   Loaded {len(maps_by_id)} maps, {len(items_db)} items, {len(trainers_db)} trainers, {len(encounters_db)} wild encounter areas.")
 
     # Define unified overworld maps with all caves & dungeons placed right next to their entrances!
     # 1) Kanto Overworld base
@@ -1489,12 +1394,11 @@ def main():
         ("pokemon_tower", "Pokémon Tower", "LavenderTown", [f"PokemonTower_{i}F" for i in range(1, 8)], 90),
         ("rocket_hideout", "Rocket Hideout", "CeladonCity", ["RocketHideout_B1F", "RocketHideout_B2F", "RocketHideout_B3F", "RocketHideout_B4F"], 85),
         ("silph_co", "Silph Co.", "SaffronCity", [f"SilphCo_{i}F" for i in range(1, 12)], 105),
-        ("safari_zone", "Safari Zone (+ FRLG+ Zones)", "FuchsiaCity", ["SafariZone_Center", "SafariZone_East", "SafariZone_North", "SafariZone_West", "SafariZone_NorthWest", "SafariZone_NorthEast"], 115),
+        ("safari_zone", "Safari Zone", "FuchsiaCity", ["SafariZone_Center", "SafariZone_East", "SafariZone_North", "SafariZone_West"], 115),
         ("seafoam_islands", "Seafoam Islands", "Route20", ["SeafoamIslands_1F", "SeafoamIslands_B1F", "SeafoamIslands_B2F", "SeafoamIslands_B3F", "SeafoamIslands_B4F"], 105),
         ("pokemon_mansion", "Pokémon Mansion", "CinnabarIsland", ["PokemonMansion_1F", "PokemonMansion_2F", "PokemonMansion_3F", "PokemonMansion_B1F"], 95),
         ("victory_road", "Victory Road", "Route23", ["VictoryRoad_1F", "VictoryRoad_2F", "VictoryRoad_3F"], 85),
         ("cerulean_cave", "Cerulean Cave", "CeruleanCity", ["CeruleanCave_1F", "CeruleanCave_2F", "CeruleanCave_B1F"], 90),
-        ("route20_underwater", "Route 20 Underwater (FRLG+)", "Route20", ["Route20_Underwater"], 90),
         ("underground_paths", "Underground Paths", "SaffronCity", ["UndergroundPath_NorthSouthTunnel", "UndergroundPath_EastWestTunnel"], 85),
     ]
 
@@ -1509,7 +1413,7 @@ def main():
         framed_kanto.update(cluster.keys())
     kanto_pos = normalize_positions(kanto_pos, pad=3)
 
-    # 2) Sevii Islands & FRLG+ Bonus Islands — each island clustered with its OWN caves right beside it!
+    # 2) Sevii Islands — each island clustered with its OWN caves right beside it!
     def build_island_cluster(start_map, attached_dungeons):
         cpos = bfs_stitch(start_map, maps_by_id, layouts) if start_map in maps_by_id else {}
         framed = set()
@@ -1536,10 +1440,10 @@ def main():
         ("MAP_TWO_ISLAND", []),
         ("MAP_THREE_ISLAND", [
             ("ThreeIsland_Port", ["ThreeIsland_DunsparceTunnel"], 60),
-            ("ThreeIsland_BondBridge", ["ThreeIsland_BerryForest", "ThreeIsland_BondBridge_Underwater"], 90),
+            ("ThreeIsland_BondBridge", ["ThreeIsland_BerryForest"], 90),
         ]),
         ("MAP_FOUR_ISLAND", [
-            ("FourIsland", ["FourIsland_IcefallCave_Entrance", "FourIsland_IcefallCave_1F", "FourIsland_IcefallCave_B1F", "FourIsland_IcefallCave_Back", "FourIsland_Base"], 85),
+            ("FourIsland", ["FourIsland_IcefallCave_Entrance", "FourIsland_IcefallCave_1F", "FourIsland_IcefallCave_B1F", "FourIsland_IcefallCave_Back"], 85),
         ]),
         ("MAP_FIVE_ISLAND", [
             ("FiveIsland_Meadow", ["FiveIsland_RocketWarehouse"], 60),
@@ -1552,19 +1456,10 @@ def main():
         ("MAP_SEVEN_ISLAND", [
             ("SevenIsland_TanobyRuins", ["SevenIsland_SevaultCanyon_TanobyKey", "SevenIsland_TanobyRuins_MoneanChamber", "SevenIsland_TanobyRuins_LiptooChamber", "SevenIsland_TanobyRuins_WeepthChamber", "SevenIsland_TanobyRuins_DilfordChamber", "SevenIsland_TanobyRuins_ScufibChamber", "SevenIsland_TanobyRuins_RixyChamber", "SevenIsland_TanobyRuins_ViapoisChamber"], 105),
         ]),
-        ("MAP_BATTLE_FRONTIER_OUTSIDE_WEST", [
-            ("BattleFrontier_OutsideEast", ["ArtisanCave_1F", "ArtisanCave_B1F"], 80),
-        ]),
         ("MAP_NAVEL_ROCK_EXTERIOR", [
             ("NavelRock_Exterior", ["NavelRock_1F", "NavelRock_B1F", "NavelRock_Fork", "NavelRock_Summit", "NavelRock_Base"], 100),
         ]),
         ("MAP_BIRTH_ISLAND_EXTERIOR", []),
-        ("MAP_FARAWAY_ISLAND_EXTERIOR", [
-            ("FarawayIsland_Exterior", ["FarawayIsland_Interior"], 60),
-        ]),
-        ("MAP_SOUTHERN_ISLAND_EXTERIOR", [
-            ("SouthernIsland_Exterior", ["SouthernIsland_Interior"], 60),
-        ]),
     ]
 
     sevii_clusters = []
@@ -1579,21 +1474,17 @@ def main():
 
     # Quick Jump list & dungeon entrance lookup (every dungeon points straight to its coordinates on Kanto or Sevii!)
     sevii_dungeon_specs = [
-        ("mt_ember", "Mt. Ember", "Sevii & Bonus Dungeons", ["MtEmber_Exterior", "MtEmber_SummitPath_1F", "MtEmber_SummitPath_2F", "MtEmber_SummitPath_3F", "MtEmber_Summit", "MtEmber_RubyPath_1F", "MtEmber_RubyPath_B1F", "MtEmber_RubyPath_B2F", "MtEmber_RubyPath_B3F", "MtEmber_RubyPath_B4F", "MtEmber_RubyPath_B5F"]),
-        ("dunsparce_tunnel", "Three Isle Path (Dunsparce Tunnel)", "Sevii & Bonus Dungeons", ["ThreeIsland_DunsparceTunnel"]),
-        ("berry_forest", "Berry Forest", "Sevii & Bonus Dungeons", ["ThreeIsland_BerryForest"]),
-        ("icefall_cave", "Icefall Cave", "Sevii & Bonus Dungeons", ["FourIsland_IcefallCave_Entrance", "FourIsland_IcefallCave_1F", "FourIsland_IcefallCave_B1F", "FourIsland_IcefallCave_Back"]),
-        ("rocket_warehouse", "Rocket Warehouse", "Sevii & Bonus Dungeons", ["FiveIsland_RocketWarehouse"]),
-        ("lost_cave", "Lost Cave", "Sevii & Bonus Dungeons", ["FiveIsland_LostCave_Entrance"] + [f"FiveIsland_LostCave_Room{i}" for i in range(1, 15)]),
-        ("pattern_bush", "Pattern Bush", "Sevii & Bonus Dungeons", ["SixIsland_PatternBush"]),
-        ("altering_cave", "Altering Cave", "Sevii & Bonus Dungeons", ["SixIsland_AlteringCave"]),
-        ("dotted_hole", "Dotted Hole", "Sevii & Bonus Dungeons", ["SixIsland_DottedHole_1F", "SixIsland_DottedHole_B1F", "SixIsland_DottedHole_B2F", "SixIsland_DottedHole_B3F", "SixIsland_DottedHole_B4F", "SixIsland_DottedHole_SapphireRoom"]),
-        ("tanoby_ruins", "Tanoby Chambers & Key", "Sevii & Bonus Dungeons", ["SevenIsland_SevaultCanyon_TanobyKey", "SevenIsland_TanobyRuins_MoneanChamber", "SevenIsland_TanobyRuins_LiptooChamber", "SevenIsland_TanobyRuins_WeepthChamber", "SevenIsland_TanobyRuins_DilfordChamber", "SevenIsland_TanobyRuins_ScufibChamber", "SevenIsland_TanobyRuins_RixyChamber", "SevenIsland_TanobyRuins_ViapoisChamber"]),
-        ("navel_rock", "Navel Rock", "Sevii & Bonus Dungeons", ["NavelRock_1F", "NavelRock_B1F", "NavelRock_Fork", "NavelRock_Summit", "NavelRock_Base"]),
-        ("artisan_cave", "Artisan Cave (FRLG+)", "Sevii & Bonus Dungeons", ["ArtisanCave_1F", "ArtisanCave_B1F"]),
-        ("battle_frontier", "Battle Frontier (FRLG+)", "Sevii & Bonus Dungeons", ["BattleFrontier_OutsideWest", "BattleFrontier_OutsideEast"]),
-        ("faraway_island", "Faraway Island (FRLG+)", "Sevii & Bonus Dungeons", ["FarawayIsland_Exterior", "FarawayIsland_Interior"]),
-        ("southern_island", "Southern Island (FRLG+)", "Sevii & Bonus Dungeons", ["SouthernIsland_Exterior", "SouthernIsland_Interior"]),
+        ("mt_ember", "Mt. Ember", "Sevii Dungeons", ["MtEmber_Exterior", "MtEmber_SummitPath_1F", "MtEmber_SummitPath_2F", "MtEmber_SummitPath_3F", "MtEmber_Summit", "MtEmber_RubyPath_1F", "MtEmber_RubyPath_B1F", "MtEmber_RubyPath_B2F", "MtEmber_RubyPath_B3F", "MtEmber_RubyPath_B4F", "MtEmber_RubyPath_B5F"]),
+        ("dunsparce_tunnel", "Three Isle Path (Dunsparce Tunnel)", "Sevii Dungeons", ["ThreeIsland_DunsparceTunnel"]),
+        ("berry_forest", "Berry Forest", "Sevii Dungeons", ["ThreeIsland_BerryForest"]),
+        ("icefall_cave", "Icefall Cave", "Sevii Dungeons", ["FourIsland_IcefallCave_Entrance", "FourIsland_IcefallCave_1F", "FourIsland_IcefallCave_B1F", "FourIsland_IcefallCave_Back"]),
+        ("rocket_warehouse", "Rocket Warehouse", "Sevii Dungeons", ["FiveIsland_RocketWarehouse"]),
+        ("lost_cave", "Lost Cave", "Sevii Dungeons", ["FiveIsland_LostCave_Entrance"] + [f"FiveIsland_LostCave_Room{i}" for i in range(1, 15)]),
+        ("pattern_bush", "Pattern Bush", "Sevii Dungeons", ["SixIsland_PatternBush"]),
+        ("altering_cave", "Altering Cave", "Sevii Dungeons", ["SixIsland_AlteringCave"]),
+        ("dotted_hole", "Dotted Hole", "Sevii Dungeons", ["SixIsland_DottedHole_1F", "SixIsland_DottedHole_B1F", "SixIsland_DottedHole_B2F", "SixIsland_DottedHole_B3F", "SixIsland_DottedHole_B4F", "SixIsland_DottedHole_SapphireRoom"]),
+        ("tanoby_ruins", "Tanoby Chambers & Key", "Sevii Dungeons", ["SevenIsland_SevaultCanyon_TanobyKey", "SevenIsland_TanobyRuins_MoneanChamber", "SevenIsland_TanobyRuins_LiptooChamber", "SevenIsland_TanobyRuins_WeepthChamber", "SevenIsland_TanobyRuins_DilfordChamber", "SevenIsland_TanobyRuins_ScufibChamber", "SevenIsland_TanobyRuins_RixyChamber", "SevenIsland_TanobyRuins_ViapoisChamber"]),
+        ("navel_rock", "Navel Rock", "Sevii Dungeons", ["NavelRock_1F", "NavelRock_B1F", "NavelRock_Fork", "NavelRock_Summit", "NavelRock_Base"]),
     ]
 
     quick_jumps = []
@@ -1617,7 +1508,7 @@ def main():
     for did, dlabel, _, mnames, _ in kanto_dungeons:
         register_jump(did, dlabel, "Kanto Dungeons (Jump)", "kanto", kanto_pos, mnames)
     for did, dlabel, dgroup, mnames in sevii_dungeon_specs:
-        register_jump(did, dlabel, "Sevii & Bonus (Jump)", "sevii", sevii_pos, mnames)
+        register_jump(did, dlabel, "Sevii Islands (Jump)", "sevii", sevii_pos, mnames)
 
     # Extra gatehouse warps
     for extra_id, target_key in [
@@ -1630,7 +1521,7 @@ def main():
 
     all_layers_def = [
         ("kanto", "Kanto Overworld & Dungeons", "Overworld", kanto_pos, framed_kanto),
-        ("sevii", "Sevii & Bonus Islands (+ Dungeons)", "Overworld", sevii_pos, framed_sevii),
+        ("sevii", "Sevii Islands", "Overworld", sevii_pos, framed_sevii),
     ]
 
     # Track which maps are rendered directly on some layer
@@ -1670,7 +1561,7 @@ def main():
             # Extract markers directly on this map
             layer_markers.extend(extract_markers_for_map(mdata, ox, oy, lid, game_data, dungeon_lookup))
 
-            # For overworld maps, also summarize key indoor markers (Master Trainers, Move Tutors, Items, Gym Leaders)
+            # For overworld maps, also summarize key indoor markers (Move Tutors, Items, Gym Leaders)
             # attached to their building's entrance warp so nothing in towns/routes is missed!
             if group == "Overworld":
                 visited_indoors = set()
@@ -1691,9 +1582,9 @@ def main():
                             imdata, 0, 0, lid, game_data, dungeon_lookup,
                             is_indoor_summary=True, entrance_xy=(ex, ey), parent_name=mname
                         )
-                        # Only attach high-value indoor markers (Master Trainers, TMs, Items, Hidden Items, Move Tutors, Service NPCs, Trades, Gym Leaders, Legendaries)
+                        # Only attach high-value indoor markers (TMs, Items, Hidden Items, Move Tutors, Service NPCs, Trades, Gym Leaders, Legendaries)
                         for mk in imarkers:
-                            if mk["category"] in ("master_trainer", "tm", "item", "hidden_item", "gym", "pokemon") or mk.get("sub") in ("Move Tutor", "Service NPC", "In-Game Trade"):
+                            if mk["category"] in ("tm", "item", "hidden_item", "gym", "pokemon") or mk.get("sub") in ("Move Tutor", "Service NPC", "In-Game Trade"):
                                 layer_markers.append(mk)
                         # Follow indoor stairs/elevators within same building prefix
                         bprefix = imdata["name"].split("_")[0]
@@ -1719,8 +1610,8 @@ def main():
 
     out_payload = {
         "meta": {
-            "game": "Pokémon FireRed & LeafGreen+",
-            "repo": "https://github.com/Deokishisu/FRLG-Plus",
+            "game": "Pokémon FireRed & LeafGreen",
+            "repo": "https://github.com/pret/pokefirered",
             "generatedAt": time.strftime("%Y-%m-%d %H:%M:%S"),
             "totalLayers": len(layers_meta),
             "totalMarkers": len(all_markers),

@@ -137,7 +137,7 @@ img { image-rendering: pixelated; }
   background: radial-gradient(circle at 50% 35%, #1e293b, #0b1222); border: 2px solid var(--cc); box-shadow: 0 2px 6px #000a, 0 0 0 1px #0008;
 }
 .mk img { max-width: 26px; max-height: 26px; pointer-events: none; }
-.mk.cat-trainer img, .mk.cat-gym img, .mk.cat-npc img, .mk.cat-master_trainer img { max-height: 28px; max-width: 24px; margin-top: -4px; }
+.mk.cat-trainer img, .mk.cat-gym img, .mk.cat-npc img { max-height: 28px; max-width: 24px; margin-top: -4px; }
 .mk.cat-pokemon img { max-width: 32px; max-height: 32px; margin-top: -6px; }
 .mk-emoji { font-size: 14px; }
 .mk.hidden-item { border-style: dashed; }

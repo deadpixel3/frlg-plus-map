@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Emerald (Essence) map + Pokédex data and sprites directly from a ROM.
+"""Build the Pokémon Emerald map + Pokédex data and sprites directly from a ROM.
 
 Usage:
     .venv/bin/python scripts/emerald/build_emerald_data.py path/to/rom.gba
@@ -144,8 +144,8 @@ def find_pal_table(rom, count, near, tag0=0):
 def extract_sprites(rom, species, trainers_used_pics):
     log("Extracting sprites...")
     # Pokémon front sprites (64x64)
-    front = find_sprite_table(rom, 412, 0x800, 0x30A18C + 0x470)
-    pals = find_pal_table(rom, 412, 0x303678 + 0x470)
+    front = find_sprite_table(rom, 412, 0x800, 0x30A18C)
+    pals = find_pal_table(rom, 412, 0x303678)
     for p in species:
         s = p["id"]
         gp = rom.ptr(front + 8 * s)
@@ -176,8 +176,8 @@ def extract_sprites(rom, species, trainers_used_pics):
         img = M.indexed_4bpp_to_rgba(rom.b[gp:gp + 512], 32, 32, icon_pals[rom.b[pidx + s]])
         save_rgba(img, OUT_SHARED / "pokemon" / "icons" / f"{p['nat']}.png")
     # Trainer front pics (only the ones referenced by trainers on the map)
-    tfront = find_sprite_table(rom, 93, 0x800, 0x305654 + 0x470)
-    tpals = find_pal_table(rom, 93, 0x30593C + 0x470)
+    tfront = find_sprite_table(rom, 93, 0x800, 0x305654)
+    tpals = find_pal_table(rom, 93, 0x30593C)
     for pic in sorted(trainers_used_pics):
         gp = rom.ptr(tfront + 8 * pic)
         pp = rom.ptr(tpals + 8 * pic)
@@ -319,6 +319,16 @@ def main():
             }
     by_const = {m["const"]: m for m in maps.values()}
     log(f"maps={len(maps)}")
+
+    # Feebas is not in gWildMonHeaders: CheckFeebas() in src/wild_encounter.c gives a 50%
+    # encounter chance at Lv. 20-25 with any rod on 6 secret fishing tiles on Route 119.
+    # Keep normal rod tables identical to the decomp (summing to 100%) and store Feebas separately.
+    r119_key = by_const["MAP_ROUTE119"]["key"]
+    if r119_key in wild:
+        wild[r119_key]["special_fishing"] = [{
+            "species": "Feebas", "min": 20, "max": 25, "rate": 50, "special": True,
+            "note": "Feebas: only on 6 random water tiles, 50% on any rod, Lv. 20–25",
+        }]
 
     def mapsec_name(i):
         if i < len(mapsecs):
@@ -926,8 +936,8 @@ def main():
                      "badge": i + 1 if i < 8 else None})
 
     species_types = {p["name"]: p["types"] for p in species}
-    meta = {"id": GAME_ID, "game": "Pokémon Emerald Essence", "short": "Emerald", "region": "Hoenn",
-            "source": "Emerald Essence v1.3 ROM", "generatedAt": time.strftime("%Y-%m-%d %H:%M:%S"),
+    meta = {"id": GAME_ID, "game": "Pokémon Emerald", "short": "Emerald", "region": "Hoenn",
+            "source": "Pokémon Emerald (USA) ROM", "generatedAt": time.strftime("%Y-%m-%d %H:%M:%S"),
             "versions": ["E"], "totalLayers": len(layers), "totalMarkers": len(markers), "spriteBase": f"assets/sprites/{GAME_ID}/"}
     map_data = {"meta": meta, "speciesTypes": species_types, "quickJumps": quick_jumps, "layers": layers, "markers": markers}
     dex = {"species": sorted(species, key=lambda p: p["nat"]), "moves": moves, "tms": tms, "tutorMoves": tutor_moves,

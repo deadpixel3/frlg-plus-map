@@ -11,7 +11,7 @@
 
   function render() {
     const T = PX.TYPES;
-    let html = `<div class="page-head"><h1>⚡ Type Chart</h1><p class="muted">Generation 3 matchups read from <b>${esc(PX.GAMES[PX.state.game].label)}</b>'s own data. Physical/Special is decided by the move's type in Gen 3: <span class="cat cat-physical">Physical</span> Normal, Fighting, Flying, Poison, Ground, Rock, Bug, Ghost, Steel · <span class="cat cat-special">Special</span> Fire, Water, Grass, Electric, Psychic, Ice, Dragon, Dark.</p></div>`;
+    let html = `<div class="page-head"><h1>⚡ Type Chart</h1><p class="muted">Generation 3 type matchups for <b>${esc(PX.GAMES[PX.state.game].label)}</b>. Physical/Special is decided by the move's type in Gen 3: <span class="cat cat-physical">Physical</span> Normal, Fighting, Flying, Poison, Ground, Rock, Bug, Ghost, Steel · <span class="cat cat-special">Special</span> Fire, Water, Grass, Electric, Psychic, Ice, Dragon, Dark.</p></div>`;
 
     // calculator
     html += `<div class="card"><h3>Defensive calculator <small class="muted">pick one or two types</small></h3>
