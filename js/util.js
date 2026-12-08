@@ -208,18 +208,25 @@
       .join("");
   };
 
-  // Compact "what is this weak to" strip, shown on every Pokémon card (wild, trainer, gift, static)
+  // Compact defensive matchup strip (weaknesses, resists, immunities), shown on every Pokémon card
   PX.weakHtml = (types, opts = {}) => {
     if (!types || !types.length) return "";
     const def = PX.defensive(types);
     const w4 = PX.TYPES.filter((t) => def[t] >= 4);
     const w2 = PX.TYPES.filter((t) => def[t] === 2);
+    const r4 = PX.TYPES.filter((t) => def[t] === 0.25);
+    const r2 = PX.TYPES.filter((t) => def[t] === 0.5);
     const im = PX.TYPES.filter((t) => def[t] === 0);
-    const b = (t, x) =>
+    const wb = (t, x) =>
       `<span class="wk-badge${x ? " x4" : ""}" style="--tc:${PX.TYPE_COLORS[t]}" title="${t} moves hit ${x ? "4" : "2"}×">${x ? '<b class="wk-x">4×</b>' : ""}${t}</span>`;
-    const chips = w4.map((t) => b(t, true)).join("") + w2.map((t) => b(t, false)).join("");
-    let h = `<span class="wk-lbl">Weak to</span><span class="wk-chips">${chips || '<span class="wk-none">nothing</span>'}</span>`;
-    if (im.length && !opts.noImmune)
+    const rb = (t, q) =>
+      `<span class="wk-badge ${q ? "r4" : "rs"}" style="--tc:${PX.TYPE_COLORS[t]}" title="${t} moves hit ${q ? "¼" : "½"}×">${q ? '<b class="wk-x">¼×</b>' : ""}${t}</span>`;
+    const wChips = w4.map((t) => wb(t, true)).join("") + w2.map((t) => wb(t, false)).join("");
+    const rChips = r4.map((t) => rb(t, true)).join("") + r2.map((t) => rb(t, false)).join("");
+    let h = `<span class="wk-lbl">Weak to</span><span class="wk-chips">${wChips || '<span class="wk-none">nothing</span>'}</span>`;
+    if (rChips)
+      h += `<span class="wk-lbl rs">Resists</span><span class="wk-chips">${rChips}</span>`;
+    if (im.length)
       h += `<span class="wk-lbl im">Immune</span><span class="wk-chips">${im.map((t) => `<span class="wk-badge im" style="--tc:${PX.TYPE_COLORS[t]}" title="${t} moves have no effect">${t}</span>`).join("")}</span>`;
     return `<${opts.tag || "div"} class="weak-row">${h}</${opts.tag || "div"}>`;
   };
@@ -393,7 +400,7 @@
                 : "";
             return `<a href="#" class="enc-row dex-link" data-species="${PX.esc(r.species)}">
               ${PX.pokeIcon(r.species)}
-              <span class="enc-name"><span class="enc-title"><span class="enc-sp">${PX.esc(r.species)}</span><span class="enc-types">${PX.typeBadges(r.species)}</span></span>${PX.weakOf(r.species, { tag: "span", noImmune: true })}</span>
+              <span class="enc-name"><span class="enc-title"><span class="enc-sp">${PX.esc(r.species)}</span><span class="enc-types">${PX.typeBadges(r.species)}</span></span>${PX.weakOf(r.species, { tag: "span" })}</span>
               <span class="enc-meta">
                 <span class="enc-rate"><span class="rate-bar" style="--r:${Math.min(100, uniq[0] || 0)}%"></span>${rateStr}</span>
                 <span class="enc-sub"><span class="enc-lv">Lv. ${mn === mx ? mn : mn + "–" + mx}</span>${pills}</span>

@@ -469,16 +469,20 @@ img { image-rendering: pixelated; }
 /* ===== Weakness strip (every Pokémon card) ===== */
 /* Types = solid uppercase blocks next to the name. Weaknesses = a separate, quieter row of
    rounded outline chips with a colour dot, so the two never read as one cluster. */
-.weak-row { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 4px 6px; margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); font-weight: 500; }
+.weak-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 4px 6px; margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); font-weight: 500; }
 .wk-chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .wk-lbl { font-size: 10px; letter-spacing: .02em; color: var(--muted); font-weight: 600; white-space: nowrap; line-height: 19px; }
+.wk-lbl.rs { color: color-mix(in srgb, #4ade80 45%, var(--muted)); }
 .wk-lbl.im { margin-left: 0; }
 .wk-none { font-size: 11px; color: var(--muted); font-style: italic; }
 .wk-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; line-height: 1; padding: 3px 8px 3px 6px; border-radius: 999px; background: var(--bg2); color: #cbd5e1; border: 1px solid var(--line2); font-weight: 600; white-space: nowrap; }
 .wk-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tc); flex: none; }
 .wk-badge.x4 { color: #fff; border-color: #f8717188; background: color-mix(in srgb, #ef4444 14%, var(--bg2)); }
 .wk-x { font-size: 9.5px; font-weight: 800; color: #fca5a5; order: -1; margin-right: -1px; }
-.wk-badge.x4::before { order: 0; }
+.wk-badge.x4::before, .wk-badge.r4::before { order: 0; }
+.wk-badge.rs { color: #94a3b8; border-color: var(--line); opacity: .82; }
+.wk-badge.r4 { color: #e2e8f0; border-color: #4ade8055; background: color-mix(in srgb, #22c55e 10%, var(--bg2)); }
+.wk-badge.r4 .wk-x { color: #86efac; }
 .wk-badge.im { opacity: .75; border-style: dashed; }
 .enc-name .weak-row { margin-top: 4px; padding-top: 0; border-top: 0; }
 .enc-title { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }

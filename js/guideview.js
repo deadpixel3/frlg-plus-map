@@ -162,10 +162,10 @@
                 const isNew = first[PX.norm(c.species)] === idx;
                 return `<a href="#" class="catch-row dex-link" data-species="${esc(c.species)}" title="${esc([...c.where].join("\n"))}">${PX.pokeIcon(c.species)}<span class="cr-main">
                   <span class="cr-top"><span class="cr-sp">${esc(c.species)}${isNew ? ' <small class="new">NEW</small>' : ""}</span><span class="cr-meta">${multiVer && c.vers.size === 1 ? `<span class="ver-pill ${[...c.vers][0].toLowerCase()} on">${[...c.vers][0]}</span>` : ""}<span class="cr-lv">Lv. ${c.min === c.max ? c.min : c.min + "–" + c.max}</span></span></span>
-                  ${PX.weakOf(c.species, { tag: "span", noImmune: true })}</span></a>`;
+                  ${PX.weakOf(c.species, { tag: "span" })}</span></a>`;
               })
               .join("")}</div></div>` : ""}
-            ${gifts.length ? `<div class="card"><h3>⭐ Gifts & static encounters</h3>${gifts.map((m) => `<a href="#" class="list-row map-link" data-marker="${esc(m.id)}">${PX.pokeIcon(m.species || PX.speciesFromTitle(m.title))}<span class="lr-title">${esc(m.title)}${PX.weakOf(m.species || PX.speciesFromTitle(m.title), { tag: "span", noImmune: true })}</span><span class="lr-sub">${esc(m.map)}</span></a>`).join("")}</div>` : ""}
+            ${gifts.length ? `<div class="card"><h3>⭐ Gifts & static encounters</h3>${gifts.map((m) => `<a href="#" class="list-row map-link" data-marker="${esc(m.id)}">${PX.pokeIcon(m.species || PX.speciesFromTitle(m.title))}<span class="lr-title">${esc(m.title)}${PX.weakOf(m.species || PX.speciesFromTitle(m.title), { tag: "span" })}</span><span class="lr-sub">${esc(m.map)}</span></a>`).join("")}</div>` : ""}
             ${items.length ? `<div class="card"><h3>🎒 Items <small class="muted">${items.filter((m) => PX.isFound(m.id)).length}/${items.length}</small></h3>${items.map(itemRow).join("")}</div>` : ""}
             ${shops.length ? `<div class="card"><h3>🛒 Shops</h3>${shops.map((m) => `<details class="shop-det"><summary>${esc(m.title)} · ${esc(m.map)}</summary><div class="shop-list">${m.shop.map((s) => `<div class="shop-row">${PX.img(s.icon || PX.itemIconUrl(s.name), "item-icon")}<span>${PX.shopName(s.name)}</span><span class="price">₽${s.price}</span></div>`).join("")}</div></details>`).join("")}</div>` : ""}
             ${trainers.length ? `<div class="card"><h3>⚔️ Trainers <small class="muted">${trainers.length}</small></h3>${trainers
