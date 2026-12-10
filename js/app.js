@@ -186,6 +186,7 @@
         if (!PX.mapView.map) return;
         PX.mapView.map.invalidateSize({ animate: false, pan: false });
         PX.mapView.updateMinZoom(true);
+        PX.mapView.syncViewport(false);
       }, 240);
     }
   }

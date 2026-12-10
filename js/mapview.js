@@ -11,9 +11,20 @@
     markerLayer: null,
     zoneLayer: null,
     labelLayer: null,
+    canvasRenderer: null,
     leafletMarkers: {},
+    activeMarkers: [],
+    activeLabels: [],
+    activeZones: [],
+    mountedLabels: new Map(),
+    hoveredZoneId: null,
+    hoverZoneRect: null,
+    safeBounds: null,
+    mountedZoomMode: null,
     history: [],
     selectedId: null,
+    _dragging: false,
+    _longPressedId: null,
   });
 
   const CRS = L.extend({}, L.CRS.Simple, { transformation: new L.Transformation(1, 0, 1, 0) });
@@ -21,12 +32,33 @@
   const TOUCH = matchMedia("(hover: none), (pointer: coarse)").matches || navigator.maxTouchPoints > 1;
   MV.TOUCH = TOUCH;
 
+  const FastTileLayer = L.TileLayer.extend({
+    createTile(coords, done) {
+      const tile = L.TileLayer.prototype.createTile.call(this, coords, done);
+      tile.decoding = "async";
+      return tile;
+    },
+  });
+
   function ll(x, y) {
     return L.latLng(y, x);
   }
 
+  function boundsRect(b, pad = 0) {
+    const w = b.getWest(), e = b.getEast(), s = b.getSouth(), n = b.getNorth();
+    const x0 = Math.min(w, e), x1 = Math.max(w, e);
+    const y0 = Math.min(s, n), y1 = Math.max(s, n);
+    const px = (x1 - x0) * pad, py = (y1 - y0) * pad;
+    return { x0: x0 - px, x1: x1 + px, y0: y0 - py, y1: y1 + py };
+  }
+
+  function inRect(x, y, r) {
+    return x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
+  }
+
   MV.init = () => {
     if (MV.map) return;
+    MV.canvasRenderer = L.canvas({ padding: 0.5 });
     MV.map = L.map("leaflet-map", {
       crs: CRS,
       minZoom: -5,
@@ -38,9 +70,11 @@
       tapTolerance: 15,
       bounceAtZoomLimits: false,
       inertia: true,
+      fadeAnimation: false,
       attributionControl: false,
       zoomControl: false,
-      preferCanvas: false,
+      preferCanvas: true,
+      renderer: MV.canvasRenderer,
       maxBoundsViscosity: 0.6,
     });
     MV.map.setView([0, 0], 0); // mark loaded so invalidateSize works while hidden
@@ -65,13 +99,57 @@
     MV.linkLayer = L.layerGroup().addTo(MV.map);
     MV.labelLayer = L.layerGroup().addTo(MV.map);
     MV.markerLayer = L.layerGroup().addTo(MV.map);
-    MV.map.on("zoomend", updateZoomClass);
+    MV.map.on("dragstart", () => {
+      MV._dragging = true;
+      clearZoneHover();
+    });
+    MV.map.on("dragend", () => {
+      MV._dragging = false;
+    });
+    MV.map.on("zoomstart", clearZoneHover);
+    MV.map.on("mouseout", clearZoneHover);
+    let moveRaf = 0;
+    MV.map.on("move", () => {
+      if (!MV.safeBounds || !MV.layerId) return;
+      const v = boundsRect(MV.map.getBounds(), 0);
+      const s = MV.safeBounds;
+      if (v.x0 >= s.x0 && v.x1 <= s.x1 && v.y0 >= s.y0 && v.y1 <= s.y1) return;
+      if (moveRaf) return;
+      moveRaf = requestAnimationFrame(() => {
+        moveRaf = 0;
+        MV.syncViewport(false);
+      });
+    });
+    MV.map.on("moveend", () => MV.syncViewport(false));
+    MV.map.on("zoomend", () => {
+      updateZoomClass();
+      MV.syncViewport(false);
+    });
+    let lastCoord = "";
     MV.map.on("mousemove", (e) => {
+      if (MV._dragging) return;
       const x = Math.floor(e.latlng.lng / 16),
         y = Math.floor(e.latlng.lat / 16);
-      $("hud-coords").textContent = `${x}, ${y}`;
+      const str = `${x}, ${y}`;
+      if (str !== lastCoord) {
+        lastCoord = str;
+        $("hud-coords").textContent = str;
+      }
+      if (!TOUCH && PX.state.showZones) updateZoneHover(e.latlng.lng, e.latlng.lat);
     });
-    MV.map.on("click", (e) => MV.showLinksAt(e.latlng.lng, e.latlng.lat));
+    MV.map.on("click", (e) => {
+      const x = e.latlng.lng,
+        y = e.latlng.lat;
+      if (PX.state.showZones) {
+        const z = hitZone(x, y);
+        if (z) {
+          MV.openZone(z.id);
+          return;
+        }
+      }
+      MV.showLinksAt(x, y);
+    });
+    if (TOUCH) bindDelegatedTouchLongPress();
     if (window.ResizeObserver) {
       let resizeRaf = 0;
       new ResizeObserver(() => {
@@ -83,11 +161,55 @@
           if (!el.clientWidth || !el.clientHeight) return;
           MV.map.invalidateSize({ animate: false, pan: false });
           MV.updateMinZoom(true);
+          MV.syncViewport(false);
         });
       }).observe($("map-wrap"));
     }
     bindSidebar();
   };
+
+  function bindDelegatedTouchLongPress() {
+    const container = $("leaflet-map");
+    let timer = 0,
+      sx = 0,
+      sy = 0;
+    const cancel = () => {
+      if (timer) {
+        clearTimeout(timer);
+        timer = 0;
+      }
+    };
+    container.addEventListener("touchstart", (ev) => {
+      cancel();
+      if (ev.touches.length !== 1) return;
+      const mkEl = ev.target.closest(".mk[data-mid]");
+      if (!mkEl) return;
+      const mid = mkEl.dataset.mid;
+      const m = PX.state.data && PX.state.data.markersById[mid];
+      if (!m || !PX.CATEGORIES[m.category]?.count) return;
+      const t0 = ev.touches[0];
+      sx = t0.clientX;
+      sy = t0.clientY;
+      timer = setTimeout(() => {
+        timer = 0;
+        PX.toggleFound(mid);
+        refreshMarker(mid);
+        MV._longPressedId = mid;
+        setTimeout(() => {
+          if (MV._longPressedId === mid) MV._longPressedId = null;
+        }, 500);
+        navigator.vibrate && navigator.vibrate(15);
+        PX.toast(PX.isFound(mid) ? "Marked as found" : "Unmarked");
+      }, 550);
+    }, { passive: true });
+    container.addEventListener("touchmove", (ev) => {
+      if (!timer) return;
+      const t0 = ev.touches[0];
+      if (!t0 || Math.abs(t0.clientX - sx) > 8 || Math.abs(t0.clientY - sy) > 8) cancel();
+    }, { passive: true });
+    container.addEventListener("touchend", cancel, { passive: true });
+    container.addEventListener("touchcancel", cancel, { passive: true });
+  }
 
   function updateZoomClass() {
     const z = MV.map.getZoom();
@@ -183,7 +305,7 @@
     document.addEventListener("px:drawerclose", () => {
       MV.selectedId = null;
       MV._zoneOpen = null;
-      document.querySelectorAll(".mk.selected").forEach((e) => e.classList.remove("selected"));
+      clearHighlight();
     });
   }
 
@@ -285,7 +407,7 @@
     if (MV.baseLayer) MV.map.removeLayer(MV.baseLayer);
     const bounds = L.latLngBounds(ll(0, 0), ll(L_.width, L_.height));
     if (L_.tiles) {
-      MV.baseLayer = L.tileLayer(L_.tiles.url, {
+      MV.baseLayer = new FastTileLayer(L_.tiles.url, {
         tileSize: L_.tiles.size,
         minNativeZoom: L_.tiles.minNativeZoom,
         maxNativeZoom: L_.tiles.maxNativeZoom,
@@ -293,7 +415,10 @@
         maxZoom: 4,
         noWrap: true,
         bounds,
-        keepBuffer: 3,
+        keepBuffer: TOUCH ? 1 : 2,
+        updateWhenIdle: false,
+        updateWhenZooming: false,
+        updateInterval: TOUCH ? 280 : 150,
         className: "pixel-tiles",
       });
     } else {
@@ -304,10 +429,11 @@
     MV.updateMinZoom();
     renderZones();
     renderConnectors();
-    renderLabels();
-    renderMarkers();
+    renderLabels(true);
+    renderMarkers(true);
     if (fit) MV.fit();
     updateZoomClass();
+    MV.syncViewport(true);
   };
 
   MV.updateMinZoom = (skipInvalidate = false) => {
@@ -322,8 +448,10 @@
 
   MV.onShown = () => {
     MV.map.invalidateSize();
-    MV.updateMinZoom();
+    MV.updateMinZoom(true);
     if (MV.needsFit) MV.fit();
+    updateZoomClass();
+    MV.syncViewport(true);
   };
 
   MV.fit = () => {
@@ -344,25 +472,49 @@
   };
 
   // ---------------- Zones / labels ----------------
-  function renderZones() {
-    MV.zoneLayer.clearLayers();
-    if (!PX.state.showZones) return;
-    for (const z of MV.layer().zones || []) {
-      if (!z.hasEncounters) continue;
-      const r = L.rectangle([ll(z.x, z.y), ll(z.x + z.w, z.y + z.h)], {
-        className: "zone-rect",
-        weight: 1,
-        interactive: true,
-        bubblingMouseEvents: false,
-      });
-      r.on("mouseover", () => {
-        $("hud-zone-name").textContent = z.name;
-        $("hud-zone-pill").classList.remove("hidden");
-      });
-      r.on("mouseout", () => $("hud-zone-pill").classList.add("hidden"));
-      r.on("click", () => MV.openZone(z.id));
-      r.addTo(MV.zoneLayer);
+  function hitZone(x, y) {
+    for (let i = MV.activeZones.length - 1; i >= 0; i--) {
+      const z = MV.activeZones[i];
+      if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) return z;
     }
+    return null;
+  }
+
+  function clearZoneHover() {
+    if (!MV.hoveredZoneId) return;
+    MV.hoveredZoneId = null;
+    if (MV.hoverZoneRect) {
+      MV.zoneLayer.removeLayer(MV.hoverZoneRect);
+      MV.hoverZoneRect = null;
+    }
+    $("hud-zone-pill").classList.add("hidden");
+    $("leaflet-map").classList.remove("zone-hover");
+  }
+
+  function updateZoneHover(x, y) {
+    const z = hitZone(x, y);
+    const id = z ? z.id : null;
+    if (id === MV.hoveredZoneId) return;
+    clearZoneHover();
+    if (!z) return;
+    MV.hoveredZoneId = id;
+    MV.hoverZoneRect = L.rectangle([ll(z.x, z.y), ll(z.x + z.w, z.y + z.h)], {
+      color: "rgba(56, 189, 248, 0.7)",
+      fillColor: "rgba(56, 189, 248, 0.1)",
+      fillOpacity: 1,
+      weight: 1,
+      interactive: false,
+      renderer: MV.canvasRenderer,
+    }).addTo(MV.zoneLayer);
+    $("hud-zone-name").textContent = z.name;
+    $("hud-zone-pill").classList.remove("hidden");
+    $("leaflet-map").classList.add("zone-hover");
+  }
+
+  function renderZones() {
+    clearZoneHover();
+    MV.zoneLayer.clearLayers();
+    MV.activeZones = PX.state.showZones ? (MV.layer().zones || []).filter((z) => z.hasEncounters) : [];
   }
 
   // Dashed leader lines from an entrance to the inset area drawn next to it.
@@ -392,8 +544,10 @@
     return hits.length;
   };
 
-  function renderLabels() {
+  function renderLabels(defer = false) {
     MV.labelLayer.clearLayers();
+    MV.mountedLabels.clear();
+    MV.activeLabels = [];
     if (!PX.state.showLabels) return;
     const L_ = MV.layer();
     const seen = new Set();
@@ -403,14 +557,13 @@
       const tl = L_.labels || z.inset;
       if (seen.has(name) && !tl) continue;
       seen.add(name);
-      const pos = tl ? ll(z.x + 4, z.y - 2) : ll(z.x + z.w / 2, z.y + z.h / 2);
-      const icon = L.divIcon({
-        className: "zone-label-wrap",
-        html: `<div class="zone-label ${tl ? "tl" : ""} ${z.inset ? "sub inset" : / — |\b(B?\d+F|Roof|Room|Underwater)\b|Interior|Exterior|House|Gym$/.test(name) ? "sub" : "main"}">${esc(name)}</div>`,
-        iconSize: null,
-      });
-      L.marker(pos, { icon, interactive: false, keyboard: false }).addTo(MV.labelLayer);
+      const x = tl ? z.x + 4 : z.x + z.w / 2;
+      const y = tl ? z.y - 2 : z.y + z.h / 2;
+      const isSub = !!(z.inset || / — |\b(B?\d+F|Roof|Room|Underwater)\b|Interior|Exterior|House|Gym$/.test(name));
+      const html = `<div class="zone-label ${tl ? "tl" : ""} ${z.inset ? "sub inset" : isSub ? "sub" : "main"}">${esc(name)}</div>`;
+      MV.activeLabels.push({ x, y, pos: ll(x, y), isSub, html });
     }
+    if (!defer) MV.syncViewport(true);
   }
 
   // ---------------- Markers ----------------
@@ -433,85 +586,180 @@
     const { c, img } = markerVisual(m);
     const found = PX.isFound(m.id);
     const inner = img
-      ? `<img src="${esc(img)}" alt="" draggable="false" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mk-emoji',textContent:'${c.icon}'}))" />`
+      ? `<img src="${esc(img)}" alt="" draggable="false" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mk-emoji',textContent:'${c.icon}'}))" />`
       : `<span class="mk-emoji">${c.icon}</span>`;
     return L.divIcon({
       className: "mk-wrap",
-      html: `<div class="mk cat-${m.category} ${found ? "found" : ""} ${m.category === "hidden_item" ? "hidden-item" : ""}" style="--cc:${c.color}">${inner}</div>`,
+      html: `<div class="mk cat-${m.category} ${found ? "found" : ""} ${m.category === "hidden_item" ? "hidden-item" : ""}" data-mid="${esc(m.id)}" style="--cc:${c.color}">${inner}</div>`,
       iconSize: [30, 30],
       iconAnchor: [15, 15],
     });
   }
 
-  function renderMarkers() {
+  function circleStyle(m, selected) {
+    const c = PX.CATEGORIES[m.category] || { color: "#64748b" };
+    const found = PX.isFound(m.id);
+    return {
+      radius: selected ? 7 : 5,
+      color: selected ? "#ffffff" : "#000000",
+      weight: selected ? 2.5 : 1.5,
+      fillColor: found ? "#64748b" : c.color,
+      fillOpacity: found ? 0.55 : 0.95,
+    };
+  }
+
+  function bindMarkerEvents(lm, m) {
+    if (!TOUCH)
+      lm.bindTooltip(
+        `<b>${esc(m.title)}</b><br><span>${esc((PX.CATEGORIES[m.category] || {}).label || "")} · ${esc(m.map || "")}</span>`,
+        { direction: "top", offset: [0, lm._isCanvas ? -6 : -14], className: "mk-tip", opacity: 1 }
+      );
+    lm.on("click", () => {
+      if (MV._longPressedId === m.id) {
+        MV._longPressedId = null;
+        return;
+      }
+      MV.selectMarker(m.id);
+    });
+    lm.on("contextmenu", (e) => {
+      L.DomEvent.preventDefault(e);
+      if (PX.CATEGORIES[m.category]?.count) {
+        PX.toggleFound(m.id);
+        refreshMarker(m.id);
+      }
+    });
+  }
+
+  function createDomMarker(m) {
+    const lm = L.marker(ll(m.x, m.y), { icon: makeIcon(m), riseOnHover: !TOUCH, keyboard: false });
+    lm._m = m;
+    lm._isCanvas = false;
+    bindMarkerEvents(lm, m);
+    return lm;
+  }
+
+  function createCanvasMarker(m) {
+    const lm = L.circleMarker(ll(m.x, m.y), {
+      ...circleStyle(m, m.id === MV.selectedId),
+      renderer: MV.canvasRenderer,
+      interactive: true,
+      bubblingMouseEvents: false,
+    });
+    lm._m = m;
+    lm._isCanvas = true;
+    bindMarkerEvents(lm, m);
+    return lm;
+  }
+
+  function renderMarkers(defer = false) {
     MV.markerLayer.clearLayers();
     MV.leafletMarkers = {};
+    MV.mountedZoomMode = null;
     const hidden = PX.state.hiddenCats[PX.state.game];
-    for (const m of data().markers) {
-      if (m.layer !== MV.layerId) continue;
-      if (hidden.has(m.category)) continue;
-      if (PX.state.hideFound && PX.isFound(m.id)) continue;
-      const lm = L.marker(ll(m.x, m.y), { icon: makeIcon(m), riseOnHover: true, keyboard: false });
-      if (!TOUCH) lm.bindTooltip(
-        `<b>${esc(m.title)}</b><br><span>${esc((PX.CATEGORIES[m.category] || {}).label || "")} · ${esc(m.map || "")}</span>`,
-        { direction: "top", offset: [0, -14], className: "mk-tip", opacity: 1 }
-      );
-      const toggle = () => {
-        if (PX.CATEGORIES[m.category]?.count) {
-          PX.toggleFound(m.id);
-          refreshMarker(m.id);
-          return true;
+    MV.activeMarkers = data().markers.filter(
+      (m) => m.layer === MV.layerId && !hidden.has(m.category) && !(PX.state.hideFound && PX.isFound(m.id))
+    );
+    if (!defer) MV.syncViewport(true);
+  }
+
+  MV.syncViewport = (force = false) => {
+    const el = MV.map && MV.map.getContainer();
+    if (!el || !el.clientWidth || !el.clientHeight || !MV.layerId) return;
+    const b = MV.map.getBounds();
+    const z = MV.map.getZoom();
+    const far = z < -2.6;
+    const hideSub = z < -1.2;
+    const addRect = boundsRect(b, TOUCH ? 0.3 : 0.45);
+    const keepRect = boundsRect(b, TOUCH ? 0.55 : 0.75);
+    MV.safeBounds = boundsRect(b, TOUCH ? 0.15 : 0.25);
+
+    // 1. Markers (far zoom renders non-gym dots on single canvas; mid/near culls DOM markers to viewport)
+    const mode = far ? "far" : "near";
+    let needHighlight = false;
+    if (force || MV.mountedZoomMode !== mode) {
+      MV.markerLayer.clearLayers();
+      MV.leafletMarkers = {};
+      MV.mountedZoomMode = mode;
+      MV._highlightedId = null;
+      needHighlight = true;
+    } else {
+      for (const id of Object.keys(MV.leafletMarkers)) {
+        const lm = MV.leafletMarkers[id];
+        const m = lm._m;
+        if (!m || (far && m.category === "location") || (id !== MV.selectedId && !inRect(m.x, m.y, keepRect))) {
+          MV.markerLayer.removeLayer(lm);
+          delete MV.leafletMarkers[id];
         }
-      };
-      lm.on("click", () => {
-        if (lm._longPressed) return (lm._longPressed = false);
-        MV.selectMarker(m.id);
-      });
-      lm.on("contextmenu", (e) => {
-        L.DomEvent.preventDefault(e);
-        toggle();
-      });
-      // touch: long-press a marker to mark it found (iOS has no right-click)
-      lm.on("add", () => {
-        const el = lm.getElement();
-        if (!el || !TOUCH) return;
-        let t = null;
-        const cancel = () => clearTimeout(t);
-        el.addEventListener("touchstart", (ev) => {
-          if (ev.touches.length > 1) return cancel();
-          t = setTimeout(() => {
-            if (toggle()) {
-              lm._longPressed = true;
-              navigator.vibrate && navigator.vibrate(15);
-              PX.toast(PX.isFound(m.id) ? "Marked as found" : "Unmarked");
-            }
-          }, 550);
-        }, { passive: true });
-        el.addEventListener("touchmove", cancel, { passive: true });
-        el.addEventListener("touchend", cancel, { passive: true });
-        el.addEventListener("touchcancel", cancel, { passive: true });
-      });
+      }
+    }
+    for (const m of MV.activeMarkers) {
+      if (far && m.category === "location") continue;
+      if (MV.leafletMarkers[m.id]) continue;
+      if (m.id !== MV.selectedId && !inRect(m.x, m.y, addRect)) continue;
+      const lm = far && m.category !== "gym" ? createCanvasMarker(m) : createDomMarker(m);
       lm.addTo(MV.markerLayer);
       MV.leafletMarkers[m.id] = lm;
+      if (m.id === MV.selectedId) needHighlight = true;
     }
-    if (MV.selectedId) highlight(MV.selectedId);
-  }
+    if (MV.selectedId && (needHighlight || MV._highlightedId !== MV.selectedId)) highlight(MV.selectedId);
+
+    // 2. Labels (cull to padded viewport and skip hidden sub-labels when zoomed out)
+    for (const [idx, lm] of MV.mountedLabels) {
+      const lb = MV.activeLabels[idx];
+      if (!lb || (hideSub && lb.isSub) || !inRect(lb.x, lb.y, keepRect)) {
+        MV.labelLayer.removeLayer(lm);
+        MV.mountedLabels.delete(idx);
+      }
+    }
+    for (let i = 0; i < MV.activeLabels.length; i++) {
+      const lb = MV.activeLabels[i];
+      if (hideSub && lb.isSub) continue;
+      if (MV.mountedLabels.has(i)) continue;
+      if (!inRect(lb.x, lb.y, addRect)) continue;
+      const icon = L.divIcon({ className: "zone-label-wrap", html: lb.html, iconSize: null });
+      const lm = L.marker(lb.pos, { icon, interactive: false, keyboard: false }).addTo(MV.labelLayer);
+      MV.mountedLabels.set(i, lm);
+    }
+  };
 
   function refreshMarker(id) {
     const lm = MV.leafletMarkers[id];
     const m = PX.state.data.markersById[id];
-    if (!lm || !m) return;
+    if (!m) return;
     if (PX.state.hideFound && PX.isFound(id)) {
-      MV.markerLayer.removeLayer(lm);
-      delete MV.leafletMarkers[id];
-    } else lm.setIcon(makeIcon(m));
+      MV.activeMarkers = MV.activeMarkers.filter((x) => x.id !== id);
+      if (lm) {
+        MV.markerLayer.removeLayer(lm);
+        delete MV.leafletMarkers[id];
+      }
+      return;
+    }
+    if (!lm) return;
+    if (lm._isCanvas) lm.setStyle(circleStyle(m, MV.selectedId === id));
+    else lm.setIcon(makeIcon(m));
     if (MV.selectedId === id) highlight(id);
   }
 
-  function highlight(id) {
+  function clearHighlight() {
     document.querySelectorAll(".mk.selected").forEach((e) => e.classList.remove("selected"));
+    if (MV._highlightedId) {
+      const prev = MV.leafletMarkers[MV._highlightedId];
+      if (prev && prev._isCanvas && prev._m) prev.setStyle(circleStyle(prev._m, false));
+      MV._highlightedId = null;
+    }
+  }
+
+  function highlight(id) {
+    clearHighlight();
     const lm = MV.leafletMarkers[id];
-    if (lm && lm._icon) lm._icon.querySelector(".mk")?.classList.add("selected");
+    if (!lm) return;
+    MV._highlightedId = id;
+    if (lm._isCanvas && lm._m) {
+      lm.setStyle(circleStyle(lm._m, true));
+      lm.bringToFront();
+    } else if (lm._icon) {
+      lm._icon.querySelector(".mk")?.classList.add("selected");
+    }
   }
 
   // ---------------- History ----------------
@@ -537,13 +785,13 @@
   MV.selectMarker = (id, fly = false) => {
     const m = PX.state.data.markersById[id];
     if (!m) return;
+    MV.selectedId = id;
+    MV._zoneOpen = null;
     if (m.layer === MV.layerId || fly) setTimeout(() => MV.showLinksAt(m.x, m.y), fly ? 50 : 0);
     if (fly) {
       pushHistory();
       MV.flyTo(m.layer, m.x, m.y, Math.max(MV.map.getZoom(), 0));
     }
-    MV.selectedId = id;
-    MV._zoneOpen = null;
     setTimeout(() => highlight(id), 50);
     const c = PX.CATEGORIES[m.category] || { label: m.category, color: "#64748b", icon: "•" };
     const { img } = markerVisual(m);
