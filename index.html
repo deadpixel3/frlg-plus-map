@@ -7,13 +7,18 @@
   <meta name="description" content="Interactive maps, walkthroughs, Pokédex, team builder and type chart for Pokémon FireRed, LeafGreen, and Emerald." />
   <link rel="icon" href="assets/sprites/items/pokeball.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=31" />
 </head>
 <body data-game="frlg">
   <div id="app">
     <!-- ===== Top bar ===== -->
     <header id="topbar">
-      <button id="btn-menu" class="icon-btn only-mobile" title="Menu" aria-label="Toggle sidebar">☰</button>
+      <button id="btn-menu" class="icon-btn map-only" title="Toggle sidebar ([)" aria-label="Toggle sidebar" aria-controls="sidebar" aria-expanded="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
+          <line x1="7.5" y1="3.5" x2="7.5" y2="16.5" />
+        </svg>
+      </button>
       <a class="brand" href="#/" title="PokéAtlas home">
         <img src="assets/sprites/items/pokeball.png" alt="" class="brand-ball" />
         <span class="brand-name">Poké<b>Atlas</b></span>
@@ -94,6 +99,11 @@
 
       <main id="map-wrap">
         <div id="leaflet-map"></div>
+        <button id="btn-sidebar-toggle" class="sidebar-edge-toggle" title="Collapse sidebar ([)" aria-label="Collapse sidebar" aria-controls="sidebar" aria-expanded="true">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="10 3.5 5.5 8 10 12.5" />
+          </svg>
+        </button>
         <div id="hud-zone-pill" class="hud-pill hidden"><span id="hud-zone-name"></span><span class="hud-hint">click for wild Pokémon</span></div>
         <button id="btn-back-camera" class="floating-back-btn hidden" title="Back to previous location">← Back</button>
         <div id="hud-coords" class="hud-coords"></div>
@@ -154,12 +164,12 @@
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="js/util.js?v=30"></script>
-  <script src="js/mapview.js?v=30"></script>
-  <script src="js/dexview.js?v=30"></script>
-  <script src="js/teamview.js?v=30"></script>
-  <script src="js/typesview.js?v=30"></script>
-  <script src="js/guideview.js?v=30"></script>
-  <script src="js/app.js?v=30"></script>
+  <script src="js/util.js?v=31"></script>
+  <script src="js/mapview.js?v=31"></script>
+  <script src="js/dexview.js?v=31"></script>
+  <script src="js/teamview.js?v=31"></script>
+  <script src="js/typesview.js?v=31"></script>
+  <script src="js/guideview.js?v=31"></script>
+  <script src="js/app.js?v=31"></script>
 </body>
 </html>

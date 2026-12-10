@@ -151,6 +151,45 @@
     );
   }
 
+  const mobileMq = window.matchMedia("(max-width: 820px)");
+
+  function syncSidebarUI() {
+    const mobile = mobileMq.matches;
+    const open = mobile ? document.body.classList.contains("sidebar-open") : !PX.state.sidebarCollapsed;
+    document.body.classList.toggle("sidebar-collapsed", !!PX.state.sidebarCollapsed);
+    const menuBtn = $("btn-menu");
+    const edgeBtn = $("btn-sidebar-toggle");
+    const sidebar = $("sidebar");
+    if (menuBtn) {
+      menuBtn.setAttribute("aria-expanded", String(open));
+      menuBtn.classList.toggle("active", open);
+    }
+    if (edgeBtn) {
+      edgeBtn.setAttribute("aria-expanded", String(open));
+      edgeBtn.setAttribute("aria-label", open ? "Collapse sidebar" : "Expand sidebar");
+      edgeBtn.title = open ? "Collapse sidebar ([)" : "Expand sidebar ([)";
+    }
+    if (sidebar) sidebar.inert = !open;
+  }
+
+  function toggleSidebar() {
+    if (mobileMq.matches) {
+      document.body.classList.toggle("sidebar-open");
+    } else {
+      PX.state.sidebarCollapsed = !PX.state.sidebarCollapsed;
+      PX.savePrefs();
+    }
+    syncSidebarUI();
+    if (!mobileMq.matches && PX.mapView.map) {
+      PX.mapView.map.invalidateSize({ animate: false, pan: false });
+      setTimeout(() => {
+        if (!PX.mapView.map) return;
+        PX.mapView.map.invalidateSize({ animate: false, pan: false });
+        PX.mapView.updateMinZoom(true);
+      }, 240);
+    }
+  }
+
   function bind() {
     document.querySelectorAll(".game-btn").forEach((b) =>
       b.addEventListener("click", () => {
@@ -159,7 +198,9 @@
       })
     );
     $("btn-close-drawer").addEventListener("click", PX.closeDrawer);
-    $("btn-menu").addEventListener("click", () => document.body.classList.toggle("sidebar-open"));
+    $("btn-menu").addEventListener("click", toggleSidebar);
+    $("btn-sidebar-toggle")?.addEventListener("click", toggleSidebar);
+    mobileMq.addEventListener?.("change", syncSidebarUI);
     const si = $("search-input");
     si.addEventListener("input", () => runSearch(si.value));
     si.addEventListener("focus", () => runSearch(si.value));
@@ -173,24 +214,41 @@
     });
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".global-search")) $("search-results").classList.add("hidden");
+      if (mobileMq.matches && document.body.classList.contains("sidebar-open") && e.target.closest("#leaflet-map")) {
+        document.body.classList.remove("sidebar-open");
+        syncSidebarUI();
+      }
     });
     window.addEventListener("keydown", (e) => {
       if (e.target.matches("input, textarea, select")) return;
       if (e.key === "/") {
         e.preventDefault();
         si.focus();
-      } else if (e.key === "Escape") PX.closeDrawer();
+      } else if (e.key === "[" && PX.state.view === "map") {
+        e.preventDefault();
+        toggleSidebar();
+      } else if (e.key === "Escape") {
+        PX.closeDrawer();
+        if (document.body.classList.contains("sidebar-open")) {
+          document.body.classList.remove("sidebar-open");
+          syncSidebarUI();
+        }
+      }
     });
     window.addEventListener("hashchange", route);
     // iPad Safari ignores user-scalable=no: stop page pinch-zoom so pinches reach the map
     ["gesturestart", "gesturechange", "gestureend"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
     // close mobile sidebar after picking something on the map
     document.addEventListener("touchend", (e) => {
-      if (document.body.classList.contains("sidebar-open") && e.target.closest("#leaflet-map")) document.body.classList.remove("sidebar-open");
+      if (document.body.classList.contains("sidebar-open") && e.target.closest("#leaflet-map")) {
+        document.body.classList.remove("sidebar-open");
+        syncSidebarUI();
+      }
     }, { passive: true });
   }
 
   PX.loadProgress();
+  syncSidebarUI();
   bind();
   route();
 })();

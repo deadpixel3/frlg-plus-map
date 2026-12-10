@@ -72,6 +72,20 @@
       $("hud-coords").textContent = `${x}, ${y}`;
     });
     MV.map.on("click", (e) => MV.showLinksAt(e.latlng.lng, e.latlng.lat));
+    if (window.ResizeObserver) {
+      let resizeRaf = 0;
+      new ResizeObserver(() => {
+        if (resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          if (!MV.map || PX.state.view !== "map") return;
+          const el = MV.map.getContainer();
+          if (!el.clientWidth || !el.clientHeight) return;
+          MV.map.invalidateSize({ animate: false, pan: false });
+          MV.updateMinZoom(true);
+        });
+      }).observe($("map-wrap"));
+    }
     bindSidebar();
   };
 
@@ -296,11 +310,12 @@
     updateZoomClass();
   };
 
-  MV.updateMinZoom = () => {
+  MV.updateMinZoom = (skipInvalidate = false) => {
+    if (!PX.state.data || !MV.layerId) return;
     const L_ = MV.layer();
     const el = MV.map.getContainer();
     if (!el.clientWidth || !el.clientHeight) return;
-    MV.map.invalidateSize();
+    if (!skipInvalidate) MV.map.invalidateSize();
     const fitZoom = MV.map.getBoundsZoom(L.latLngBounds(ll(0, 0), ll(L_.width, L_.height)), false);
     MV.map.setMinZoom(Math.min(fitZoom - 0.5, -1));
   };

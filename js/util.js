@@ -20,6 +20,7 @@
     hideFound: false,
     showLabels: true,
     showZones: true,
+    sidebarCollapsed: false,
   };
 
   PX.CATEGORIES = {
@@ -316,6 +317,7 @@
       PX.state.showLabels = prefs.showLabels !== false;
       PX.state.showZones = prefs.showZones !== false;
       PX.state.ver = prefs.ver || "BOTH";
+      PX.state.sidebarCollapsed = !!prefs.sidebarCollapsed;
     } catch (_) {}
   };
   PX.saveProgress = () => {
@@ -331,7 +333,14 @@
     try {
       localStorage.setItem(
         "pokeatlas_prefs",
-        JSON.stringify({ hiddenCats: hc, hideFound: PX.state.hideFound, showLabels: PX.state.showLabels, showZones: PX.state.showZones, ver: PX.state.ver })
+        JSON.stringify({
+          hiddenCats: hc,
+          hideFound: PX.state.hideFound,
+          showLabels: PX.state.showLabels,
+          showZones: PX.state.showZones,
+          ver: PX.state.ver,
+          sidebarCollapsed: PX.state.sidebarCollapsed,
+        })
       );
     } catch (_) {}
   };
